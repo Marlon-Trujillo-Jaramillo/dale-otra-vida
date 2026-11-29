@@ -36,6 +36,7 @@ abstract class MemberProfile
     int? deliveryCount,
     _itrmkf8a.AccountType? accountType,
     DateTime? createdAt,
+    bool? isDemo,
     this.privacyAcceptedVersion,
     this.privacyAcceptedAt,
   }) : isVerified = isVerified ?? false,
@@ -43,7 +44,8 @@ abstract class MemberProfile
        reviewCount = reviewCount ?? 0,
        deliveryCount = deliveryCount ?? 0,
        accountType = accountType ?? _itrmkf8a.AccountType.person,
-       createdAt = createdAt ?? DateTime.now();
+       createdAt = createdAt ?? DateTime.now(),
+       isDemo = isDemo ?? false;
 
   factory MemberProfile({
     int? id,
@@ -60,6 +62,7 @@ abstract class MemberProfile
     int? deliveryCount,
     _itrmkf8a.AccountType? accountType,
     DateTime? createdAt,
+    bool? isDemo,
     int? privacyAcceptedVersion,
     DateTime? privacyAcceptedAt,
   }) = _MemberProfileImpl;
@@ -94,6 +97,9 @@ abstract class MemberProfile
       createdAt: jsonSerialization['createdAt'] == null
           ? null
           : _is.DateTimeJsonExtension.fromJson(jsonSerialization['createdAt']),
+      isDemo: jsonSerialization['isDemo'] == null
+          ? null
+          : _is.BoolJsonExtension.fromJson(jsonSerialization['isDemo']),
       privacyAcceptedVersion:
           jsonSerialization['privacyAcceptedVersion'] as int?,
       privacyAcceptedAt: jsonSerialization['privacyAcceptedAt'] == null
@@ -138,6 +144,10 @@ abstract class MemberProfile
 
   DateTime createdAt;
 
+  /// Belongs to the read-only demo world (see lib/src/demo). Demo members and
+  /// real members never see each other's listings.
+  bool isDemo;
+
   /// Proof of the member's authorization for the data policy (Ley 1581):
   /// which version they accepted and when. Null until they accept.
   int? privacyAcceptedVersion;
@@ -165,6 +175,7 @@ abstract class MemberProfile
     int? deliveryCount,
     _itrmkf8a.AccountType? accountType,
     DateTime? createdAt,
+    bool? isDemo,
     int? privacyAcceptedVersion,
     DateTime? privacyAcceptedAt = const _is.$UndefinedDateTime(),
   });
@@ -186,6 +197,7 @@ abstract class MemberProfile
       'deliveryCount': deliveryCount,
       'accountType': accountType.toJson(),
       'createdAt': createdAt.toJson(),
+      'isDemo': isDemo,
       if (privacyAcceptedVersion != null)
         'privacyAcceptedVersion': privacyAcceptedVersion,
       if (privacyAcceptedAt != null)
@@ -211,6 +223,7 @@ abstract class MemberProfile
       'deliveryCount': deliveryCount,
       'accountType': accountType.toJson(),
       'createdAt': createdAt.toJson(),
+      'isDemo': isDemo,
       if (privacyAcceptedVersion != null)
         'privacyAcceptedVersion': privacyAcceptedVersion,
       if (privacyAcceptedAt != null)
@@ -269,6 +282,7 @@ class _MemberProfileImpl extends MemberProfile {
     int? deliveryCount,
     _itrmkf8a.AccountType? accountType,
     DateTime? createdAt,
+    bool? isDemo,
     int? privacyAcceptedVersion,
     DateTime? privacyAcceptedAt,
   }) : super._(
@@ -286,6 +300,7 @@ class _MemberProfileImpl extends MemberProfile {
          deliveryCount: deliveryCount,
          accountType: accountType,
          createdAt: createdAt,
+         isDemo: isDemo,
          privacyAcceptedVersion: privacyAcceptedVersion,
          privacyAcceptedAt: privacyAcceptedAt,
        );
@@ -309,6 +324,7 @@ class _MemberProfileImpl extends MemberProfile {
     int? deliveryCount,
     _itrmkf8a.AccountType? accountType,
     DateTime? createdAt,
+    bool? isDemo,
     Object? privacyAcceptedVersion = _Undefined,
     DateTime? privacyAcceptedAt = const _is.$UndefinedDateTime(),
   }) {
@@ -329,6 +345,7 @@ class _MemberProfileImpl extends MemberProfile {
       deliveryCount: deliveryCount ?? this.deliveryCount,
       accountType: accountType ?? this.accountType,
       createdAt: createdAt ?? this.createdAt,
+      isDemo: isDemo ?? this.isDemo,
       privacyAcceptedVersion: privacyAcceptedVersion is int?
           ? privacyAcceptedVersion
           : this.privacyAcceptedVersion,
@@ -408,6 +425,11 @@ class MemberProfileUpdateTable extends _is.UpdateTable<MemberProfileTable> {
         value,
       );
 
+  _is.ColumnValue<bool, bool> isDemo(bool value) => _is.ColumnValue(
+    table.isDemo,
+    value,
+  );
+
   _is.ColumnValue<int, int> privacyAcceptedVersion(int? value) =>
       _is.ColumnValue(
         table.privacyAcceptedVersion,
@@ -480,6 +502,11 @@ class MemberProfileTable extends _is.Table<int?> {
       this,
       hasDefault: true,
     );
+    isDemo = _is.ColumnBool(
+      'isDemo',
+      this,
+      hasDefault: true,
+    );
     privacyAcceptedVersion = _is.ColumnInt(
       'privacyAcceptedVersion',
       this,
@@ -519,6 +546,10 @@ class MemberProfileTable extends _is.Table<int?> {
 
   late final _is.ColumnDateTime createdAt;
 
+  /// Belongs to the read-only demo world (see lib/src/demo). Demo members and
+  /// real members never see each other's listings.
+  late final _is.ColumnBool isDemo;
+
   /// Proof of the member's authorization for the data policy (Ley 1581):
   /// which version they accepted and when. Null until they accept.
   late final _is.ColumnInt privacyAcceptedVersion;
@@ -553,6 +584,7 @@ class MemberProfileTable extends _is.Table<int?> {
     deliveryCount,
     accountType,
     createdAt,
+    isDemo,
     privacyAcceptedVersion,
     privacyAcceptedAt,
   ];

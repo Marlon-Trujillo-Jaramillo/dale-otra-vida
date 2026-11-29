@@ -8,6 +8,7 @@ import '../common/uploads.dart';
 import '../common/uuid.dart';
 import '../listings/listing_views.dart';
 import '../reviews/review_endpoint.dart';
+import '../demo/demo_guard.dart';
 import '../generated/protocol.dart';
 
 /// Profile of the signed-in member. Created right after the first sign-in.
@@ -39,6 +40,7 @@ class ProfileEndpoint extends Endpoint {
     double? longitude,
     AccountType? accountType,
   }) async {
+    await requireNotDemo(session);
     final name = _validName(displayName);
 
     if (latitude != null || longitude != null) {
@@ -86,6 +88,7 @@ class ProfileEndpoint extends Endpoint {
   /// Records that the caller accepted version [version] of the data policy
   /// (web/privacidad.html). The app asks again when the version changes.
   Future<MemberProfile> acceptPrivacy(Session session, int version) async {
+    await requireNotDemo(session);
     if (version != currentPrivacyVersion) {
       throw NotAllowedException(
         message: 'Actualiza la app para aceptar la política vigente.',
@@ -110,6 +113,7 @@ class ProfileEndpoint extends Endpoint {
     String? neighborhood,
     AccountType? accountType,
   }) async {
+    await requireNotDemo(session);
     final profile = await currentProfile(session);
     var hood = neighborhood?.trim();
     if (hood != null && hood.length > 60) {
@@ -135,6 +139,7 @@ class ProfileEndpoint extends Endpoint {
     Session session,
     String fileExtension,
   ) async {
+    await requireNotDemo(session);
     final ext = fileExtension.trim().toLowerCase();
     if (!const {'jpg', 'jpeg', 'png', 'webp'}.contains(ext)) {
       throw NotAllowedException(message: 'Usa una imagen jpg, png o webp.');
@@ -152,6 +157,7 @@ class ProfileEndpoint extends Endpoint {
   /// Sets the uploaded photo at [path] as the caller's avatar, or removes
   /// the avatar when [path] is null.
   Future<MemberProfile> setAvatar(Session session, String? path) async {
+    await requireNotDemo(session);
     final profile = await currentProfile(session);
     String? url;
     if (path != null) {
@@ -186,8 +192,11 @@ class ProfileEndpoint extends Endpoint {
 
   /// Public profile of any member, used on listing detail and chat headers.
   Future<MemberProfile?> byId(Session session, int profileId) async {
+    final caller = await currentProfile(session);
     final profile = await MemberProfile.db.findById(session, profileId);
-    return profile?.copyWith(latitude: null, longitude: null);
+    // The demo and the real members do not see each other.
+    if (profile == null || profile.isDemo != caller.isDemo) return null;
+    return profile.copyWith(latitude: null, longitude: null);
   }
 
   /// Profile screen data for any member: stats, open listings, delivery
@@ -198,7 +207,7 @@ class ProfileEndpoint extends Endpoint {
   ) async {
     final caller = await currentProfile(session);
     final profile = await MemberProfile.db.findById(session, profileId);
-    if (profile == null) {
+    if (profile == null || profile.isDemo != caller.isDemo) {
       throw NotAllowedException(message: 'Usuario no encontrado.');
     }
 

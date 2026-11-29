@@ -34,6 +34,7 @@ import '../auth/google_idp_endpoint.dart' as _i71axiz0;
 import '../auth/jwt_refresh_endpoint.dart' as _inwq3ztq;
 import '../blocks/block_endpoint.dart' as _icjtblqz;
 import '../chat/chat_endpoint.dart' as _i3w57des;
+import '../demo/demo_endpoint.dart' as _i46mxkwc;
 import '../feedback/feedback_endpoint.dart' as _i3n4p88h;
 import '../identity/identity_endpoint.dart' as _iyf8mysx;
 import '../listings/listing_endpoint.dart' as _i9qx1xff;
@@ -86,6 +87,12 @@ class Endpoints extends _is.EndpointDispatch {
         ..initialize(
           server,
           'chat',
+          null,
+        ),
+      'demo': _i46mxkwc.DemoEndpoint()
+        ..initialize(
+          server,
+          'demo',
           null,
         ),
       'feedback': _i3n4p88h.FeedbackEndpoint()
@@ -672,6 +679,22 @@ class Endpoints extends _is.EndpointDispatch {
                 Map<String, dynamic> params,
                 Map<String, Stream> streamParams,
               ) => (endpoints['chat'] as _i3w57des.ChatEndpoint).inbox(session),
+        ),
+      },
+    );
+    connectors['demo'] = _is.EndpointConnector(
+      name: 'demo',
+      endpoint: endpoints['demo']!,
+      methodConnectors: {
+        'signIn': _is.MethodConnector(
+          name: 'signIn',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['demo'] as _i46mxkwc.DemoEndpoint).signIn(session),
         ),
       },
     );

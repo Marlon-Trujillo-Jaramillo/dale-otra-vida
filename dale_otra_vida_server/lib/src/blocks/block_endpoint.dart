@@ -1,6 +1,7 @@
 import 'package:serverpod/serverpod.dart';
 
 import '../common/current_profile.dart';
+import '../demo/demo_guard.dart';
 import '../generated/protocol.dart';
 
 /// Blocking members: nobody blocked can write to you or see your listings,
@@ -11,6 +12,7 @@ class BlockEndpoint extends Endpoint {
 
   /// Blocks [userId]. Blocking twice does nothing.
   Future<void> block(Session session, int userId) async {
+    await requireNotDemo(session);
     final profile = await currentProfile(session);
     if (userId == profile.id) {
       throw NotAllowedException(message: 'No puedes bloquearte a ti mismo.');
@@ -32,6 +34,7 @@ class BlockEndpoint extends Endpoint {
 
   /// Unblocks [userId]. Does nothing if they were not blocked.
   Future<void> unblock(Session session, int userId) async {
+    await requireNotDemo(session);
     final profile = await currentProfile(session);
     await Block.db.deleteWhere(
       session,

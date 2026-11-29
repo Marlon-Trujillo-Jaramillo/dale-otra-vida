@@ -1,6 +1,7 @@
 import 'package:dale_otra_vida_flutter/app/navigation.dart';
 import 'package:dale_otra_vida_flutter/core/navigation/tap_guard.dart';
 import 'package:dale_otra_vida_flutter/core/theme/app_theme.dart';
+import 'package:dale_otra_vida_flutter/features/demo/demo_banner.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:go_router/go_router.dart';
@@ -33,7 +34,7 @@ class MyApp extends StatelessWidget {
       theme: AppTheme.light,
       debugShowCheckedModeBanner: false,
       routerConfig: _router,
-      builder: (context, child) => _tapGuard.wrap(child),
+      builder: (context, child) => DemoBannerHost(child: _tapGuard.wrap(child)),
     );
   }
 }

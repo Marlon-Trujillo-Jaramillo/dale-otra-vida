@@ -275,9 +275,11 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
   }
 
   void _showErrorFor(Object error) {
-    final message = error is NotAllowedException
-        ? error.message
-        : 'Revisa los datos e inténtalo de nuevo.';
+    final message = switch (error) {
+      NotAllowedException(:final message) ||
+      DemoModeException(:final message) => message,
+      _ => 'Revisa los datos e inténtalo de nuevo.',
+    };
     _showSnackBar(message);
   }
 

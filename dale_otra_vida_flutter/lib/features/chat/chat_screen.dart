@@ -291,6 +291,9 @@ class _ChatScreenState extends State<ChatScreen> {
         );
       }
       widget.onChanged?.call();
+    } on DemoModeException catch (e) {
+      _unsend(placeholder, restore: kind == null);
+      _showSnackBar(e.message);
     } on NotAllowedException catch (e) {
       _unsend(placeholder, restore: kind == null);
       _showSnackBar(e.message);
@@ -366,6 +369,8 @@ class _ChatScreenState extends State<ChatScreen> {
       if (mounted) await askPendingReviews(context);
       await _reloadView();
       widget.onChanged?.call();
+    } on DemoModeException catch (e) {
+      _showSnackBar(e.message);
     } on NotAllowedException catch (e) {
       _showSnackBar(e.message);
     } catch (_) {

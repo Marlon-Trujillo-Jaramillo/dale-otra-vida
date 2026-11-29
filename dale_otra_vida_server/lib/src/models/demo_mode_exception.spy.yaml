@@ -1,0 +1,4 @@
+### Thrown when the read-only demo account tries to write.
+exception: DemoModeException
+fields:
+  message: String

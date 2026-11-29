@@ -44,6 +44,9 @@ Future<bool> confirmAndBlock(
   if (confirmed != true) return false;
   try {
     await block(userId);
+  } on DemoModeException catch (e) {
+    messenger.showSnackBar(SnackBar(content: Text(e.message)));
+    return false;
   } on NotAllowedException catch (e) {
     messenger.showSnackBar(SnackBar(content: Text(e.message)));
     return false;

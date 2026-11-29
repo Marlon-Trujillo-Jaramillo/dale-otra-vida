@@ -132,6 +132,8 @@ class _IdentityScreenState extends State<IdentityScreen> {
         consent: _consent,
       );
       if (mounted) setState(() => _state = state);
+    } on DemoModeException catch (e) {
+      if (mounted) setState(() => _error = e.message);
     } on NotAllowedException catch (e) {
       if (mounted) setState(() => _error = e.message);
     } catch (_) {

@@ -416,6 +416,11 @@ class _PublishScreenState extends State<PublishScreen> {
         ),
       );
       _close(true);
+    } on DemoModeException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.message)),
+      );
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(

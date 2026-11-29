@@ -128,6 +128,8 @@ class _ReportFormState extends State<ReportForm> {
         details: _details.text.trim().isEmpty ? null : _details.text.trim(),
       );
       if (mounted) Navigator.of(context).pop(true);
+    } on DemoModeException catch (e) {
+      setState(() => _error = e.message);
     } on NotAllowedException catch (e) {
       setState(() => _error = e.message);
     } catch (_) {

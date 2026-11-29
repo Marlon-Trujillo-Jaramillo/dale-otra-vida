@@ -3,6 +3,7 @@ import 'package:dale_otra_vida_flutter/client.dart';
 import 'package:dale_otra_vida_flutter/core/theme/app_colors.dart';
 import 'package:dale_otra_vida_flutter/core/widgets/widgets.dart';
 import 'package:dale_otra_vida_flutter/features/auth/auth_screen.dart';
+import 'package:dale_otra_vida_flutter/features/demo/demo_session.dart';
 import 'package:dale_otra_vida_flutter/features/onboarding/onboarding_screen.dart';
 import 'package:dale_otra_vida_flutter/features/shell/app_shell.dart';
 import 'package:flutter/material.dart';
@@ -38,9 +39,17 @@ class _AuthGateState extends State<AuthGate> {
   }
 
   void _onAuthChanged() {
-    setState(() {
-      _profile = client.auth.isAuthenticated ? client.profile.me() : null;
-    });
+    final profile = client.auth.isAuthenticated ? client.profile.me() : null;
+    if (profile == null) {
+      demoMode.value = false;
+    } else {
+      profile.then((value) {
+        if (mounted && _profile == profile) {
+          demoMode.value = value?.isDemo ?? false;
+        }
+      }, onError: (_) {});
+    }
+    setState(() => _profile = profile);
   }
 
   @override

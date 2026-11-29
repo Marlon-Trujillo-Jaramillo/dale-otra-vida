@@ -115,6 +115,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         context,
       ).showSnackBar(const SnackBar(content: Text('Perfil actualizado.')));
       closeScreen(context, profile);
+    } on DemoModeException catch (e) {
+      _showSnackBar(e.message);
     } on NotAllowedException catch (e) {
       _showSnackBar(e.message);
     } catch (_) {

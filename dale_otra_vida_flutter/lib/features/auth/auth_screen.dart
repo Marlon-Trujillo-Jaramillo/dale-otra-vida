@@ -11,6 +11,8 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:serverpod_auth_idp_flutter/serverpod_auth_idp_flutter.dart';
 
+import 'package:dale_otra_vida_flutter/features/demo/demo_session.dart';
+
 import 'auth_errors.dart';
 
 class AuthScreen extends StatefulWidget {
@@ -29,6 +31,9 @@ class _AuthScreenState extends State<AuthScreen> {
   void initState() {
     super.initState();
     _controller = widget.controller ?? EmailAuthController(client: client);
+    if (consumeOpenRegistration()) {
+      _controller.navigateTo(EmailFlowScreen.startRegistration);
+    }
   }
 
   @override
@@ -325,6 +330,23 @@ class _LoginStepState extends State<_LoginStep> {
     _google.signIn();
   }
 
+  bool _demoLoading = false;
+
+  Future<void> _exploreDemo() async {
+    setState(() => _demoLoading = true);
+    try {
+      await demoSignIn();
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _demoLoading = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('No pudimos abrir la demo. Inténtalo de nuevo.'),
+        ),
+      );
+    }
+  }
+
   late final _google = GoogleAuthController(
     client: client,
     onError: (_) {
@@ -422,6 +444,12 @@ class _LoginStepState extends State<_LoginStep> {
               isLoading: _google.isLoading,
               onPressed: _signInWithGoogle,
             ),
+          ),
+          const SizedBox(height: AppSpacing.m),
+          AppSecondaryButton(
+            label: 'Explorar la demo',
+            isLoading: _demoLoading,
+            onPressed: _exploreDemo,
           ),
           _ControllerError(controller: widget.controller),
         ],

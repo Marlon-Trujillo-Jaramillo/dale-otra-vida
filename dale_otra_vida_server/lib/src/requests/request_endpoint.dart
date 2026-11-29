@@ -3,6 +3,7 @@ import 'package:serverpod/serverpod.dart';
 import '../blocks/blocks.dart';
 import '../chat/chat_messages.dart';
 import '../common/current_profile.dart';
+import '../demo/demo_guard.dart';
 import '../generated/protocol.dart';
 import '../listings/listing_views.dart';
 import '../notifications/notify.dart';
@@ -28,6 +29,7 @@ class RequestEndpoint extends Endpoint {
     /// late fee and conditions. Required to ask for a loan.
     bool? acceptTerms,
   }) async {
+    await requireNotDemo(session);
     final profile = await currentProfile(session);
 
     // Against spam: far above what a neighbor asks for in a day.
@@ -57,7 +59,7 @@ class RequestEndpoint extends Endpoint {
         transaction: transaction,
         lockMode: LockMode.forUpdate,
       );
-      if (listing == null) {
+      if (listing == null || listing.isDemo != profile.isDemo) {
         throw ArgumentError('Publicación no encontrada.');
       }
       if (listing.status != ListingStatus.available) {
@@ -325,6 +327,7 @@ class RequestEndpoint extends Endpoint {
   /// Throws [NotAllowedException] when another request on the listing was
   /// already accepted while this call waited for the listing lock.
   Future<ListingRequest> accept(Session session, int requestId) async {
+    await requireNotDemo(session);
     final profile = await currentProfile(session);
 
     final toPublish = <(Conversation, ChatMessage)>[];
@@ -482,6 +485,7 @@ class RequestEndpoint extends Endpoint {
 
   /// Rejects a pending request on one of the caller's listings.
   Future<ListingRequest> reject(Session session, int requestId) async {
+    await requireNotDemo(session);
     final profile = await currentProfile(session);
 
     return await session.db.transaction((transaction) async {
@@ -542,6 +546,7 @@ class RequestEndpoint extends Endpoint {
   /// (throws [NotAllowedException]) and a withdrawn one is cancelled
   /// silently.
   Future<ListingRequest> cancel(Session session, int requestId) async {
+    await requireNotDemo(session);
     final profile = await currentProfile(session);
 
     return await session.db.transaction((transaction) async {
