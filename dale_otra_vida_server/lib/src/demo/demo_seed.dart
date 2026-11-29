@@ -149,8 +149,8 @@ Future<void> _seed(Session session, Transaction transaction) async {
     ),
     listing(
       camila,
-      title: 'Abrigos de niña talla 6',
-      description: 'Tres abrigos en buen estado, ya no le quedan.',
+      title: 'Vestidos de niña talla 6',
+      description: 'Tres vestidos en buen estado, ya no le quedan.',
       type: ListingType.donate,
       category: Category.clothes,
       condition: ItemCondition.good,
@@ -170,7 +170,7 @@ Future<void> _seed(Session session, Transaction transaction) async {
     ),
     listing(
       andres,
-      title: 'Bicicleta de ruta rin 28',
+      title: 'Bicicleta urbana rin 28',
       description: 'Funciona bien, le cambié las llantas hace poco.',
       type: ListingType.sell,
       category: Category.tools,
@@ -181,8 +181,8 @@ Future<void> _seed(Session session, Transaction transaction) async {
     ),
     listing(
       andres,
-      title: 'Mesa de comedor de madera',
-      description: 'Mesa para cuatro personas, con un rayón en una esquina.',
+      title: 'Comedor para cuatro con sillas',
+      description: 'Mesa con cuatro sillas, con un rayón en una esquina.',
       type: ListingType.donate,
       category: Category.furniture,
       condition: ItemCondition.good,
@@ -191,7 +191,7 @@ Future<void> _seed(Session session, Transaction transaction) async {
     ),
     listing(
       andres,
-      title: 'Juguetes de madera para armar',
+      title: 'Fichas de madera de colores',
       description: 'Los entregué a una vecina el mes pasado.',
       type: ListingType.donate,
       category: Category.toys,
@@ -204,7 +204,7 @@ Future<void> _seed(Session session, Transaction transaction) async {
       me,
       title: 'Verduras de mi huerta',
       description:
-          'Cilantro, cebolla larga y tomates. Tengo más de lo que consumo.',
+          'Zanahorias, cebollas y remolachas. Tengo más de lo que consumo.',
       type: ListingType.donate,
       category: Category.food,
       condition: ItemCondition.asNew,
@@ -214,7 +214,7 @@ Future<void> _seed(Session session, Transaction transaction) async {
     ),
     listing(
       me,
-      title: 'Licuadora Oster',
+      title: 'Licuadora de vaso grande',
       description: 'Ya no la uso y funciona perfecto.',
       type: ListingType.donate,
       category: Category.home,
@@ -265,20 +265,41 @@ Future<MemberProfile> _acceptCurrentPolicy(
   );
 }
 
-/// Illustration for each demo listing, by title (sources in assets/demo/).
+/// Photo for each demo listing, by title (CC0 photos in assets/demo, see
+/// CREDITS.md there).
 const demoPhotoByTitle = {
   'Arepas y pan del día': 'arepas-pan.jpg',
-  'Abrigos de niña talla 6': 'abrigos-nina.jpg',
+  'Vestidos de niña talla 6': 'vestidos-nina.jpg',
   'Novelas colombianas': 'novelas.jpg',
-  'Bicicleta de ruta rin 28': 'bicicleta.jpg',
-  'Mesa de comedor de madera': 'mesa-comedor.jpg',
-  'Juguetes de madera para armar': 'juguetes-madera.jpg',
+  'Bicicleta urbana rin 28': 'bicicleta.jpg',
+  'Comedor para cuatro con sillas': 'comedor.jpg',
+  'Fichas de madera de colores': 'fichas-madera.jpg',
   'Verduras de mi huerta': 'verduras.jpg',
-  'Licuadora Oster': 'licuadora.jpg',
+  'Licuadora de vaso grande': 'licuadora.jpg',
+};
+
+/// Demo listings seeded before the photos existed had other titles and
+/// descriptions; they are renamed so text and photo match.
+const _renamedDemoListings = {
+  'Abrigos de niña talla 6': (
+    'Vestidos de niña talla 6',
+    'Tres vestidos en buen estado, ya no le quedan.',
+  ),
+  'Bicicleta de ruta rin 28': ('Bicicleta urbana rin 28', null),
+  'Mesa de comedor de madera': (
+    'Comedor para cuatro con sillas',
+    'Mesa con cuatro sillas, con un rayón en una esquina.',
+  ),
+  'Juguetes de madera para armar': ('Fichas de madera de colores', null),
+  'Verduras de mi huerta': (
+    'Verduras de mi huerta',
+    'Zanahorias, cebollas y remolachas. Tengo más de lo que consumo.',
+  ),
+  'Licuadora Oster': ('Licuadora de vaso grande', null),
 };
 
 /// Gives every demo listing without photos its illustration: uploads the file
-/// to public storage once (`demo/<file>`) and stores the path. Also fixes demo
+/// to public storage once (`demo/fotos/<file>`) and stores the path. Also fixes demo
 /// worlds seeded before the illustrations existed. A missing asset is skipped
 /// so sign-in never fails because of a photo.
 Future<void> _ensurePhotos(Session session) async {
@@ -286,10 +307,25 @@ Future<void> _ensurePhotos(Session session) async {
     session,
     where: (t) => t.isDemo.equals(true),
   );
-  for (final listing in listings) {
+  for (var listing in listings) {
+    final renamed = _renamedDemoListings[listing.title];
+    if (renamed != null &&
+        (renamed.$1 != listing.title ||
+            (renamed.$2 != null && renamed.$2 != listing.description))) {
+      final (title, description) = renamed;
+      listing = listing.copyWith(
+        title: title,
+        description: description ?? listing.description,
+        // The old illustration no longer matches: use the photo below.
+        photoUrls: [],
+      );
+    }
     final file = demoPhotoByTitle[listing.title];
-    if (file == null || listing.photoUrls.isNotEmpty) continue;
-    final path = 'demo/$file';
+    if (file == null) continue;
+    final path = 'demo/fotos/$file';
+    if (listing.photoUrls.length == 1 && listing.photoUrls.single == path) {
+      continue;
+    }
     try {
       final exists = await session.storage.fileExists(
         storageId: 'public',
