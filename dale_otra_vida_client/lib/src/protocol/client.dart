@@ -486,6 +486,26 @@ class EndpointChat extends _isc.EndpointRef {
       );
 }
 
+/// Read-only demo account to try the app without registering.
+/// {@category Endpoint}
+class EndpointDemo extends _isc.EndpointRef {
+  EndpointDemo(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'demo';
+
+  /// Signs in as the demo member, creating the demo world on first use.
+  /// Issues the same JWT tokens as the normal sign-in. The demo member has no
+  /// email or Google account, so this is the only way into it, and the server
+  /// rejects its writes (see `requireNotDemo`).
+  _ida.Future<_iacc.AuthSuccess> signIn() =>
+      caller.callServerEndpoint<_iacc.AuthSuccess>(
+        'demo',
+        'signIn',
+        {},
+      );
+}
+
 /// Opinions from testers, read later from the database.
 /// {@category Endpoint}
 class EndpointFeedback extends _isc.EndpointRef {
@@ -1150,6 +1170,7 @@ class Client extends _isc.ServerpodClientShared {
     jwtRefresh = EndpointJwtRefresh(this);
     block = EndpointBlock(this);
     chat = EndpointChat(this);
+    demo = EndpointDemo(this);
     feedback = EndpointFeedback(this);
     identity = EndpointIdentity(this);
     listing = EndpointListing(this);
@@ -1172,6 +1193,8 @@ class Client extends _isc.ServerpodClientShared {
   late final EndpointBlock block;
 
   late final EndpointChat chat;
+
+  late final EndpointDemo demo;
 
   late final EndpointFeedback feedback;
 
@@ -1202,6 +1225,7 @@ class Client extends _isc.ServerpodClientShared {
     'jwtRefresh': jwtRefresh,
     'block': block,
     'chat': chat,
+    'demo': demo,
     'feedback': feedback,
     'identity': identity,
     'listing': listing,

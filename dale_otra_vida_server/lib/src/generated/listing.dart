@@ -32,6 +32,7 @@ abstract class Listing
     required this.condition,
     _igczfm3x.ListingStatus? status,
     bool? hidden,
+    bool? isDemo,
     required this.photoUrls,
     this.expiresAt,
     this.price,
@@ -50,6 +51,7 @@ abstract class Listing
     DateTime? updatedAt,
   }) : status = status ?? _igczfm3x.ListingStatus.available,
        hidden = hidden ?? false,
+       isDemo = isDemo ?? false,
        createdAt = createdAt ?? DateTime.now(),
        updatedAt = updatedAt ?? DateTime.now();
 
@@ -63,6 +65,7 @@ abstract class Listing
     required _ittj06x2.ItemCondition condition,
     _igczfm3x.ListingStatus? status,
     bool? hidden,
+    bool? isDemo,
     required List<String> photoUrls,
     DateTime? expiresAt,
     int? price,
@@ -104,6 +107,9 @@ abstract class Listing
       hidden: jsonSerialization['hidden'] == null
           ? null
           : _is.BoolJsonExtension.fromJson(jsonSerialization['hidden']),
+      isDemo: jsonSerialization['isDemo'] == null
+          ? null
+          : _is.BoolJsonExtension.fromJson(jsonSerialization['isDemo']),
       photoUrls: _iy3gazpv.Protocol().deserialize<List<String>>(
         jsonSerialization['photoUrls'],
       ),
@@ -166,6 +172,9 @@ abstract class Listing
   /// the owner still sees it.
   bool hidden;
 
+  /// Part of the demo world: only demo members see it, and they see no other.
+  bool isDemo;
+
   List<String> photoUrls;
 
   /// Required for food.
@@ -225,6 +234,7 @@ abstract class Listing
     _ittj06x2.ItemCondition? condition,
     _igczfm3x.ListingStatus? status,
     bool? hidden,
+    bool? isDemo,
     List<String>? photoUrls,
     DateTime? expiresAt = const _is.$UndefinedDateTime(),
     int? price,
@@ -255,6 +265,7 @@ abstract class Listing
       'condition': condition.toJson(),
       'status': status.toJson(),
       'hidden': hidden,
+      'isDemo': isDemo,
       'photoUrls': photoUrls.toJson(),
       if (expiresAt != null) 'expiresAt': expiresAt?.toJson(),
       if (price != null) 'price': price,
@@ -287,6 +298,7 @@ abstract class Listing
       'condition': condition.toJson(),
       'status': status.toJson(),
       'hidden': hidden,
+      'isDemo': isDemo,
       'photoUrls': photoUrls.toJson(),
       if (expiresAt != null) 'expiresAt': expiresAt?.toJson(),
       if (price != null) 'price': price,
@@ -347,6 +359,7 @@ class _ListingImpl extends Listing {
     required _ittj06x2.ItemCondition condition,
     _igczfm3x.ListingStatus? status,
     bool? hidden,
+    bool? isDemo,
     required List<String> photoUrls,
     DateTime? expiresAt,
     int? price,
@@ -373,6 +386,7 @@ class _ListingImpl extends Listing {
          condition: condition,
          status: status,
          hidden: hidden,
+         isDemo: isDemo,
          photoUrls: photoUrls,
          expiresAt: expiresAt,
          price: price,
@@ -405,6 +419,7 @@ class _ListingImpl extends Listing {
     _ittj06x2.ItemCondition? condition,
     _igczfm3x.ListingStatus? status,
     bool? hidden,
+    bool? isDemo,
     List<String>? photoUrls,
     DateTime? expiresAt = const _is.$UndefinedDateTime(),
     Object? price = _Undefined,
@@ -432,6 +447,7 @@ class _ListingImpl extends Listing {
       condition: condition ?? this.condition,
       status: status ?? this.status,
       hidden: hidden ?? this.hidden,
+      isDemo: isDemo ?? this.isDemo,
       photoUrls: photoUrls ?? this.photoUrls.map((e0) => e0).toList(),
       expiresAt: expiresAt is _is.UndefinedSentinel
           ? this.expiresAt
@@ -514,6 +530,11 @@ class ListingUpdateTable extends _is.UpdateTable<ListingTable> {
 
   _is.ColumnValue<bool, bool> hidden(bool value) => _is.ColumnValue(
     table.hidden,
+    value,
+  );
+
+  _is.ColumnValue<bool, bool> isDemo(bool value) => _is.ColumnValue(
+    table.isDemo,
     value,
   );
 
@@ -650,6 +671,11 @@ class ListingTable extends _is.Table<int?> {
       this,
       hasDefault: true,
     );
+    isDemo = _is.ColumnBool(
+      'isDemo',
+      this,
+      hasDefault: true,
+    );
     photoUrls = _is.ColumnSerializable<List<String>>(
       'photoUrls',
       this,
@@ -739,6 +765,9 @@ class ListingTable extends _is.Table<int?> {
   /// the owner still sees it.
   late final _is.ColumnBool hidden;
 
+  /// Part of the demo world: only demo members see it, and they see no other.
+  late final _is.ColumnBool isDemo;
+
   late final _is.ColumnSerializable<List<String>> photoUrls;
 
   /// Required for food.
@@ -793,6 +822,7 @@ class ListingTable extends _is.Table<int?> {
     condition,
     status,
     hidden,
+    isDemo,
     photoUrls,
     expiresAt,
     price,

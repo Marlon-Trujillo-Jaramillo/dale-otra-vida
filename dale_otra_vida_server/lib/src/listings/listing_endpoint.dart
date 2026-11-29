@@ -9,6 +9,7 @@ import '../common/dates.dart';
 import '../common/uploads.dart';
 import '../common/geo.dart';
 import '../common/uuid.dart';
+import '../demo/demo_guard.dart';
 import '../generated/protocol.dart';
 import '../notifications/notify.dart';
 import 'listing_views.dart';
@@ -29,6 +30,7 @@ class ListingEndpoint extends Endpoint {
     Session session,
     String fileExtension,
   ) async {
+    await requireNotDemo(session);
     final ext = fileExtension.trim().toLowerCase();
     const allowedExtensions = {'jpg', 'jpeg', 'png', 'webp'};
     if (!allowedExtensions.contains(ext)) {
@@ -61,6 +63,7 @@ class ListingEndpoint extends Endpoint {
 
   /// Creates a new listing after validating and sanitizing the input.
   Future<ListingView> create(Session session, Listing listing) async {
+    await requireNotDemo(session);
     final profile = await currentProfile(session);
 
     // Against spam: far above what a neighbor publishes in a day.
@@ -82,6 +85,7 @@ class ListingEndpoint extends Endpoint {
   /// Edits the text, dates and price of one of the caller's open listings.
   /// Type, category, photos and status stay as they are.
   Future<ListingView> update(Session session, int id, Listing changes) async {
+    await requireNotDemo(session);
     final profile = await currentProfile(session);
 
     return await session.db.transaction((transaction) async {
@@ -385,8 +389,14 @@ class ListingEndpoint extends Endpoint {
     final blocked = await blockedIdsFor(session, profile.id!);
     final rows = await Listing.db.find(
       session,
-      where: (t) =>
-          _visibleWhere(t, blocked, type: type, category: category, query: q),
+      where: (t) => _visibleWhere(
+        t,
+        blocked,
+        profile.isDemo,
+        type: type,
+        category: category,
+        query: q,
+      ),
       orderByList: (t) => [t.createdAt.desc(), t.id.desc()],
       limit: byDistance ? 300 : limit,
       offset: byDistance ? 0 : offset,
@@ -440,7 +450,13 @@ class ListingEndpoint extends Endpoint {
     final rows = await Listing.db.find(
       session,
       where: (t) =>
-          _visibleWhere(t, blocked, type: type, category: category) &
+          _visibleWhere(
+            t,
+            blocked,
+            profile.isDemo,
+            type: type,
+            category: category,
+          ) &
           (t.latitude >= south) &
           (t.latitude <= north) &
           (t.longitude >= west) &
@@ -463,17 +479,21 @@ class ListingEndpoint extends Endpoint {
   }
 
   /// Listings the feed and the map show: available, not hidden by reports,
-  /// not from [blocked] members and, for food, not expired.
+  /// not from [blocked] members, from the caller's own world (demo or real)
+  /// and, for food, not expired.
   Expression _visibleWhere(
     ListingTable t,
-    Set<int> blocked, {
+    Set<int> blocked,
+    bool isDemo, {
     ListingType? type,
     Category? category,
     String? query,
   }) {
     final now = DateTime.now().toUtc();
     var expr =
-        t.status.equals(ListingStatus.available) & t.hidden.equals(false);
+        t.status.equals(ListingStatus.available) &
+        t.hidden.equals(false) &
+        t.isDemo.equals(isDemo);
     if (blocked.isNotEmpty) expr = expr & t.ownerId.notInSet(blocked);
 
     if (type != null) expr = expr & t.type.equals(type);
@@ -499,7 +519,7 @@ class ListingEndpoint extends Endpoint {
   }) async {
     final profile = await currentProfile(session);
     final listing = await Listing.db.findById(session, id);
-    if (listing == null) return null;
+    if (listing == null || listing.isDemo != profile.isDemo) return null;
     if (listing.ownerId != profile.id! &&
         (listing.hidden ||
             await isBlockedBetween(session, profile.id!, listing.ownerId))) {
@@ -541,6 +561,7 @@ class ListingEndpoint extends Endpoint {
     int id,
     LoanOutcome outcome,
   ) async {
+    await requireNotDemo(session);
     final profile = await currentProfile(session);
 
     final toPublish = <(Conversation, ChatMessage)>[];
@@ -636,6 +657,7 @@ class ListingEndpoint extends Endpoint {
     int id,
     ListingStatus status,
   ) async {
+    await requireNotDemo(session);
     final profile = await currentProfile(session);
 
     final toPublish = <(Conversation, ChatMessage)>[];

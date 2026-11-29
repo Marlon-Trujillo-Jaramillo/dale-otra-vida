@@ -1,6 +1,7 @@
 import 'package:serverpod/serverpod.dart';
 
 import '../common/current_profile.dart';
+import '../demo/demo_guard.dart';
 import '../generated/protocol.dart';
 
 /// Opinions from testers, read later from the database.
@@ -18,6 +19,7 @@ class FeedbackEndpoint extends Endpoint {
     String? screen,
     String? platform,
   }) async {
+    await requireNotDemo(session);
     final profile = await currentProfile(session);
 
     final text = message.trim();

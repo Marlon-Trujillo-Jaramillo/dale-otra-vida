@@ -45,6 +45,7 @@ import 'chat_message.dart' as _ivuncx2e;
 import 'community_impact.dart' as _iukzfy8n;
 import 'conversation.dart' as _ineda879;
 import 'conversation_view.dart' as _iz4kexi3;
+import 'demo_mode_exception.dart' as _inv4j1ra;
 import 'feedback.dart' as _iut2va9k;
 import 'identity_review_item.dart' as _i5v1trd1;
 import 'identity_state.dart' as _iw4n75qz;
@@ -82,6 +83,7 @@ export 'chat_message.dart';
 export 'community_impact.dart';
 export 'conversation.dart';
 export 'conversation_view.dart';
+export 'demo_mode_exception.dart';
 export 'feedback.dart';
 export 'identity_review_item.dart';
 export 'identity_state.dart';
@@ -133,6 +135,7 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_iukzfy8n.CommunityImpact>,
           _is.getType<_ineda879.Conversation>,
           _is.getType<_iz4kexi3.ConversationView>,
+          _is.getType<_inv4j1ra.DemoModeException>,
           _is.getType<_iut2va9k.AppFeedback>,
           _is.getType<_i5v1trd1.IdentityReviewItem>,
           _is.getType<_iw4n75qz.IdentityState>,
@@ -170,6 +173,7 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_iukzfy8n.CommunityImpact?>,
           _is.getType<_ineda879.Conversation?>,
           _is.getType<_iz4kexi3.ConversationView?>,
+          _is.getType<_inv4j1ra.DemoModeException?>,
           _is.getType<_iut2va9k.AppFeedback?>,
           _is.getType<_i5v1trd1.IdentityReviewItem?>,
           _is.getType<_iw4n75qz.IdentityState?>,
@@ -227,6 +231,7 @@ class Protocol extends _is.DatabaseSerializationManager
           'CommunityImpact',
           'Conversation',
           'ConversationView',
+          'DemoModeException',
           'AppFeedback',
           'IdentityReviewItem',
           'IdentityState',
@@ -969,6 +974,13 @@ class Protocol extends _is.DatabaseSerializationManager
           columnDefault: 'false',
         ),
         _isp.ColumnDefinition(
+          name: 'isDemo',
+          columnType: _isp.ColumnType.boolean,
+          isNullable: false,
+          dartType: 'bool',
+          columnDefault: 'false',
+        ),
+        _isp.ColumnDefinition(
           name: 'photoUrls',
           columnType: _isp.ColumnType.json,
           isNullable: false,
@@ -1328,6 +1340,13 @@ class Protocol extends _is.DatabaseSerializationManager
           isNullable: false,
           dartType: 'DateTime',
           columnDefault: 'now',
+        ),
+        _isp.ColumnDefinition(
+          name: 'isDemo',
+          columnType: _isp.ColumnType.boolean,
+          isNullable: false,
+          dartType: 'bool',
+          columnDefault: 'false',
         ),
         _isp.ColumnDefinition(
           name: 'privacyAcceptedVersion',
@@ -1732,6 +1751,9 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == _iz4kexi3.ConversationView) {
       return _iz4kexi3.ConversationView.fromJson(data) as T;
     }
+    if (t == _inv4j1ra.DemoModeException) {
+      return _inv4j1ra.DemoModeException.fromJson(data) as T;
+    }
     if (t == _iut2va9k.AppFeedback) {
       return _iut2va9k.AppFeedback.fromJson(data) as T;
     }
@@ -1844,6 +1866,10 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (t == _is.getType<_iz4kexi3.ConversationView?>()) {
       return (data != null ? _iz4kexi3.ConversationView.fromJson(data) : null)
+          as T;
+    }
+    if (t == _is.getType<_inv4j1ra.DemoModeException?>()) {
+      return (data != null ? _inv4j1ra.DemoModeException.fromJson(data) : null)
           as T;
     }
     if (t == _is.getType<_iut2va9k.AppFeedback?>()) {
@@ -2052,6 +2078,7 @@ class Protocol extends _is.DatabaseSerializationManager
       _iukzfy8n.CommunityImpact => 'CommunityImpact',
       _ineda879.Conversation => 'Conversation',
       _iz4kexi3.ConversationView => 'ConversationView',
+      _inv4j1ra.DemoModeException => 'DemoModeException',
       _iut2va9k.AppFeedback => 'AppFeedback',
       _i5v1trd1.IdentityReviewItem => 'IdentityReviewItem',
       _iw4n75qz.IdentityState => 'IdentityState',
@@ -2114,6 +2141,8 @@ class Protocol extends _is.DatabaseSerializationManager
         return 'Conversation';
       case _iz4kexi3.ConversationView():
         return 'ConversationView';
+      case _inv4j1ra.DemoModeException():
+        return 'DemoModeException';
       case _iut2va9k.AppFeedback():
         return 'AppFeedback';
       case _i5v1trd1.IdentityReviewItem():
@@ -2221,6 +2250,9 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (dataClassName == 'ConversationView') {
       return deserialize<_iz4kexi3.ConversationView>(data['data']);
+    }
+    if (dataClassName == 'DemoModeException') {
+      return deserialize<_inv4j1ra.DemoModeException>(data['data']);
     }
     if (dataClassName == 'AppFeedback') {
       return deserialize<_iut2va9k.AppFeedback>(data['data']);

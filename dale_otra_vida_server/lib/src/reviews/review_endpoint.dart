@@ -2,6 +2,7 @@ import 'package:serverpod/serverpod.dart';
 
 import '../common/completion.dart';
 import '../common/current_profile.dart';
+import '../demo/demo_guard.dart';
 import '../generated/protocol.dart';
 import '../notifications/notify.dart';
 
@@ -17,6 +18,7 @@ class ReviewEndpoint extends Endpoint {
     int rating, {
     String? comment,
   }) async {
+    await requireNotDemo(session);
     final profile = await currentProfile(session);
 
     if (rating < 1 || rating > 5) {

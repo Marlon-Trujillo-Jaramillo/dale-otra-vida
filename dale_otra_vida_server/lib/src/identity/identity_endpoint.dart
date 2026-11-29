@@ -5,6 +5,7 @@ import 'package:serverpod_auth_idp_server/core.dart';
 
 import '../common/current_profile.dart';
 import '../common/uuid.dart';
+import '../demo/demo_guard.dart';
 import '../generated/protocol.dart';
 import '../notifications/notify.dart';
 
@@ -44,6 +45,7 @@ class IdentityEndpoint extends Endpoint {
 
   /// Where to upload one photo (`front` or `selfie`) in private storage.
   Future<PhotoUpload> uploadDescription(Session session, String kind) async {
+    await requireNotDemo(session);
     final profile = await currentProfile(session);
     if (kind != 'front' && kind != 'selfie') {
       throw NotAllowedException(message: 'Tipo de foto inválido.');
@@ -66,6 +68,7 @@ class IdentityEndpoint extends Endpoint {
     required String selfiePath,
     required bool consent,
   }) async {
+    await requireNotDemo(session);
     final profile = await currentProfile(session);
     final me = profile.id!;
 
@@ -204,6 +207,7 @@ class IdentityEndpoint extends Endpoint {
     required bool approve,
     String? reason,
   }) async {
+    await requireNotDemo(session);
     final admin = await _requireAdmin(session);
     final note = reason?.trim();
     if (!approve && (note == null || note.length < 5 || note.length > 200)) {

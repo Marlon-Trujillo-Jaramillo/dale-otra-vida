@@ -92,6 +92,8 @@ class _FeedbackFormState extends State<_FeedbackForm> {
         platform: feedbackPlatform(),
       );
       if (mounted) Navigator.of(context).pop(true);
+    } on DemoModeException catch (e) {
+      setState(() => _error = e.message);
     } on NotAllowedException catch (e) {
       setState(() => _error = e.message);
     } catch (_) {

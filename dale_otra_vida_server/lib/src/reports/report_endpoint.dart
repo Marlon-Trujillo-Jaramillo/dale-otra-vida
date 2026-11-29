@@ -1,6 +1,7 @@
 import 'package:serverpod/serverpod.dart';
 
 import '../common/current_profile.dart';
+import '../demo/demo_guard.dart';
 import '../generated/protocol.dart';
 
 /// Reports from different members that hide a listing until review.
@@ -21,6 +22,7 @@ class ReportEndpoint extends Endpoint {
     int? listingId,
     String? details,
   }) async {
+    await requireNotDemo(session);
     final profile = await currentProfile(session);
 
     if (reportedUserId == null && listingId == null) {
@@ -46,7 +48,7 @@ class ReportEndpoint extends Endpoint {
           transaction: transaction,
           lockMode: LockMode.forUpdate,
         );
-        if (listing == null) {
+        if (listing == null || listing.isDemo != profile.isDemo) {
           throw NotAllowedException(message: 'Publicación no encontrada.');
         }
         if (listing.ownerId == profile.id) {

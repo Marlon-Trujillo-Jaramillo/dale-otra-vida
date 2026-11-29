@@ -28,6 +28,8 @@ chat:
   - typing:
   - typingEvents:
   - inbox:
+demo:
+  - signIn:
 feedback:
   - send:
 identity:

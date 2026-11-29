@@ -3,6 +3,7 @@ import 'package:serverpod/serverpod.dart';
 import '../blocks/blocks.dart';
 import '../common/completion.dart';
 import '../common/current_profile.dart';
+import '../demo/demo_guard.dart';
 import '../generated/protocol.dart';
 import '../listings/listing_views.dart';
 import '../notifications/notify.dart';
@@ -80,6 +81,7 @@ class ChatEndpoint extends Endpoint {
     String text, {
     MessageKind? kind,
   }) async {
+    await requireNotDemo(session);
     final profile = await currentProfile(session);
     final messageKind = kind ?? MessageKind.text;
 
