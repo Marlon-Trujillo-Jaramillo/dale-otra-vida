@@ -1,0 +1,14 @@
+### A member stops seeing another member's listings and chats with them, in
+### both directions.
+class: Block
+table: block
+fields:
+  blockerId: int, relation(parent=member_profile, onDelete=Cascade)
+  blockedId: int, relation(parent=member_profile, onDelete=Cascade)
+  createdAt: DateTime, default=now
+indexes:
+  block_pair_idx:
+    fields: blockerId, blockedId
+    unique: true
+  block_blocked_idx:
+    fields: blockedId

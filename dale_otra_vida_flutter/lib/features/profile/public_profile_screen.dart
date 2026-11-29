@@ -5,6 +5,7 @@ import '../../app/navigation.dart';
 import '../../client.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/widgets.dart';
+import '../blocks/block_actions.dart';
 import '../reports/report_sheet.dart';
 import 'profile_body.dart';
 
@@ -82,6 +83,17 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
                         title: 'Reportar a ${view.profile.displayName}',
                         reportedUserId: view.profile.id,
                       ),
+                onBlock: view.isMe
+                    ? null
+                    : () async {
+                        final navigator = Navigator.of(context);
+                        final blocked = await confirmAndBlock(
+                          context,
+                          userId: view.profile.id!,
+                          displayName: view.profile.displayName,
+                        );
+                        if (blocked) navigator.pop();
+                      },
               ),
             ),
     );

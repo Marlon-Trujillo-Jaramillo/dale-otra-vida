@@ -21,6 +21,8 @@ import 'package:dale_otra_vida_client/src/protocol/identity_review_item.dart'
     as _i7uwfb16;
 import 'package:dale_otra_vida_client/src/protocol/listing_view.dart'
     as _ijh8j4ei;
+import 'package:dale_otra_vida_client/src/protocol/member_profile.dart'
+    as _ibcyrd05;
 import 'package:dale_otra_vida_client/src/protocol/my_request_view.dart'
     as _ikulhwb6;
 import 'package:dale_otra_vida_client/src/protocol/pending_review.dart'
@@ -36,6 +38,7 @@ import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart'
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
 import 'account_type.dart' as _itrmkf8a;
 import 'app_notification.dart' as _ip1vhxmg;
+import 'block.dart' as _i4zx6p2m;
 import 'category.dart' as _issw2w8j;
 import 'chat_message.dart' as _ivuncx2e;
 import 'community_impact.dart' as _iukzfy8n;
@@ -72,6 +75,7 @@ import 'review_view.dart' as _io58qecx;
 import 'typing_event.dart' as _i7vdrlln;
 export 'account_type.dart';
 export 'app_notification.dart';
+export 'block.dart';
 export 'category.dart';
 export 'chat_message.dart';
 export 'community_impact.dart';
@@ -123,6 +127,7 @@ class Protocol extends _isc.SerializationManager
         types: const [
           _isc.getType<_itrmkf8a.AccountType>,
           _isc.getType<_ip1vhxmg.AppNotification>,
+          _isc.getType<_i4zx6p2m.Block>,
           _isc.getType<_issw2w8j.Category>,
           _isc.getType<_ivuncx2e.ChatMessage>,
           _isc.getType<_iukzfy8n.CommunityImpact>,
@@ -159,6 +164,7 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<_i7vdrlln.TypingEvent>,
           _isc.getType<_itrmkf8a.AccountType?>,
           _isc.getType<_ip1vhxmg.AppNotification?>,
+          _isc.getType<_i4zx6p2m.Block?>,
           _isc.getType<_issw2w8j.Category?>,
           _isc.getType<_ivuncx2e.ChatMessage?>,
           _isc.getType<_iukzfy8n.CommunityImpact?>,
@@ -196,6 +202,7 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<List<String>>,
           _isc.getType<List<_ijuym7ok.ListingView>>,
           _isc.getType<List<_io58qecx.ReviewView>>,
+          _isc.getType<List<_ibcyrd05.MemberProfile>>,
           _isc.getType<List<_ixj8t0ja.ConversationView>>,
           _isc.getType<List<_ir83d1bh.ChatMessage>>,
           _isc.getType<List<_i7uwfb16.IdentityReviewItem>>,
@@ -213,6 +220,7 @@ class Protocol extends _isc.SerializationManager
         classNames: const [
           'AccountType',
           'AppNotification',
+          'Block',
           'Category',
           'ChatMessage',
           'CommunityImpact',
@@ -279,6 +287,9 @@ class Protocol extends _isc.SerializationManager
     }
     if (t == _ip1vhxmg.AppNotification) {
       return _ip1vhxmg.AppNotification.fromJson(data) as T;
+    }
+    if (t == _i4zx6p2m.Block) {
+      return _i4zx6p2m.Block.fromJson(data) as T;
     }
     if (t == _issw2w8j.Category) {
       return _issw2w8j.Category.fromJson(data) as T;
@@ -388,6 +399,9 @@ class Protocol extends _isc.SerializationManager
     if (t == _isc.getType<_ip1vhxmg.AppNotification?>()) {
       return (data != null ? _ip1vhxmg.AppNotification.fromJson(data) : null)
           as T;
+    }
+    if (t == _isc.getType<_i4zx6p2m.Block?>()) {
+      return (data != null ? _i4zx6p2m.Block.fromJson(data) : null) as T;
     }
     if (t == _isc.getType<_issw2w8j.Category?>()) {
       return (data != null ? _issw2w8j.Category.fromJson(data) : null) as T;
@@ -529,6 +543,12 @@ class Protocol extends _isc.SerializationManager
               .toList()
           as T;
     }
+    if (t == List<_ibcyrd05.MemberProfile>) {
+      return (data as List)
+              .map((e) => deserialize<_ibcyrd05.MemberProfile>(e))
+              .toList()
+          as T;
+    }
     if (t == List<_ixj8t0ja.ConversationView>) {
       return (data as List)
               .map((e) => deserialize<_ixj8t0ja.ConversationView>(e))
@@ -600,6 +620,7 @@ class Protocol extends _isc.SerializationManager
     return switch (type) {
       _itrmkf8a.AccountType => 'AccountType',
       _ip1vhxmg.AppNotification => 'AppNotification',
+      _i4zx6p2m.Block => 'Block',
       _issw2w8j.Category => 'Category',
       _ivuncx2e.ChatMessage => 'ChatMessage',
       _iukzfy8n.CommunityImpact => 'CommunityImpact',
@@ -655,6 +676,8 @@ class Protocol extends _isc.SerializationManager
         return 'AccountType';
       case _ip1vhxmg.AppNotification():
         return 'AppNotification';
+      case _i4zx6p2m.Block():
+        return 'Block';
       case _issw2w8j.Category():
         return 'Category';
       case _ivuncx2e.ChatMessage():
@@ -750,6 +773,9 @@ class Protocol extends _isc.SerializationManager
     }
     if (dataClassName == 'AppNotification') {
       return deserialize<_ip1vhxmg.AppNotification>(data['data']);
+    }
+    if (dataClassName == 'Block') {
+      return deserialize<_i4zx6p2m.Block>(data['data']);
     }
     if (dataClassName == 'Category') {
       return deserialize<_issw2w8j.Category>(data['data']);

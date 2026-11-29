@@ -1,5 +1,6 @@
 import 'package:serverpod/serverpod.dart';
 
+import '../blocks/blocks.dart';
 import '../common/completion.dart';
 import '../common/current_profile.dart';
 import '../generated/protocol.dart';
@@ -16,10 +17,18 @@ class ChatEndpoint extends Endpoint {
   /// Returns the caller's newest 100 conversations, most recent first.
   Future<List<ConversationView>> conversations(Session session) async {
     final profile = await currentProfile(session);
+    // Chats with blocked members, in either direction, are not listed.
+    final blocked = await blockedIdsFor(session, profile.id!);
     final conversations = await Conversation.db.find(
       session,
-      where: (t) =>
-          t.ownerId.equals(profile.id!) | t.requesterId.equals(profile.id!),
+      where: (t) {
+        final mine =
+            t.ownerId.equals(profile.id!) | t.requesterId.equals(profile.id!);
+        if (blocked.isEmpty) return mine;
+        return mine &
+            t.ownerId.notInSet(blocked) &
+            t.requesterId.notInSet(blocked);
+      },
       orderByList: (t) => [t.lastMessageAt.desc(), t.id.desc()],
       limit: 100,
     );
@@ -270,6 +279,17 @@ class ChatEndpoint extends Endpoint {
         (conversation.ownerId != profile.id &&
             conversation.requesterId != profile.id)) {
       throw NotAllowedException(message: 'No participas en esta conversación.');
+    }
+    final otherId = conversation.ownerId == profile.id
+        ? conversation.requesterId
+        : conversation.ownerId;
+    if (await isBlockedBetween(
+      session,
+      profile.id!,
+      otherId,
+      transaction: transaction,
+    )) {
+      throw NotAllowedException(message: 'No puedes chatear con este usuario.');
     }
     return conversation;
   }

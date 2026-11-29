@@ -1,6 +1,7 @@
 import 'package:serverpod/serverpod.dart';
 import 'package:serverpod_auth_idp_server/core.dart';
 
+import '../blocks/blocks.dart';
 import '../common/geo.dart';
 import '../common/current_profile.dart';
 import '../common/uploads.dart';
@@ -136,9 +137,7 @@ class ProfileEndpoint extends Endpoint {
   ) async {
     final ext = fileExtension.trim().toLowerCase();
     if (!const {'jpg', 'jpeg', 'png', 'webp'}.contains(ext)) {
-      throw NotAllowedException(
-        message: 'Usa una imagen jpg, png o webp.',
-      );
+      throw NotAllowedException(message: 'Usa una imagen jpg, png o webp.');
     }
     final profile = await currentProfile(session);
     final path = 'avatars/${profile.id}/${uuidV4()}.$ext';
@@ -160,10 +159,7 @@ class ProfileEndpoint extends Endpoint {
         '^avatars/${profile.id}/[0-9a-f-]{36}\\.(jpg|jpeg|png|webp)\$',
       ).hasMatch(path);
       if (!ownPath ||
-          !await session.storage.fileExists(
-            storageId: 'public',
-            path: path,
-          )) {
+          !await session.storage.fileExists(storageId: 'public', path: path)) {
         throw NotAllowedException(message: 'No encontramos la foto subida.');
       }
       url = (await session.storage.publicDownloadUrl(
@@ -206,10 +202,26 @@ class ProfileEndpoint extends Endpoint {
       throw NotAllowedException(message: 'Usuario no encontrado.');
     }
 
+    final isMe = profile.id == caller.id;
+    // Blocked either way: the profile shows no listings. Hidden listings
+    // (3 or more reports) only show to their owner.
+    final canSeeListings =
+        isMe || !await isBlockedBetween(session, caller.id!, profileId);
+    if (!canSeeListings) {
+      return PublicProfileView(
+        profile: profile.copyWith(latitude: null, longitude: null),
+        isMe: false,
+        listings: [],
+        history: [],
+        reviews: await reviewViews(session, profileId),
+      );
+    }
+
     final listings = await Listing.db.find(
       session,
       where: (t) =>
           t.ownerId.equals(profileId) &
+          (t.hidden.equals(false) | t.ownerId.equals(caller.id!)) &
           (t.status.equals(ListingStatus.available) |
               t.status.equals(ListingStatus.reserved)),
       orderByList: (t) => [t.createdAt.desc(), t.id.desc()],
@@ -219,6 +231,7 @@ class ProfileEndpoint extends Endpoint {
       session,
       where: (t) =>
           t.ownerId.equals(profileId) &
+          (t.hidden.equals(false) | t.ownerId.equals(caller.id!)) &
           t.status.equals(ListingStatus.delivered),
       orderByList: (t) => [t.updatedAt.desc(), t.id.desc()],
       limit: 50,
@@ -227,7 +240,7 @@ class ProfileEndpoint extends Endpoint {
 
     return PublicProfileView(
       profile: profile.copyWith(latitude: null, longitude: null),
-      isMe: profile.id == caller.id,
+      isMe: isMe,
       listings: views.take(listings.length).toList(),
       history: views.skip(listings.length).toList(),
       reviews: await reviewViews(session, profileId),

@@ -11,6 +11,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/widgets.dart';
+import '../blocks/block_actions.dart';
 import '../reports/report_sheet.dart';
 import '../reviews/review_dialog.dart';
 import '../reviews/review_gate.dart';
@@ -422,15 +423,30 @@ class _ChatScreenState extends State<ChatScreen> {
             : _Header(member: view.other, onTap: _openProfile),
         actions: [
           if (view != null)
-            IconButton(
-              tooltip: 'Reportar',
-              icon: const Icon(Icons.flag_outlined),
-              onPressed: () => showReportSheet(
-                context,
-                title: 'Reportar a ${view.other.displayName}',
-                reportedUserId: view.other.id,
-                listingId: view.isOwner ? null : view.listing.listing.id,
-              ),
+            PopupMenuButton<String>(
+              tooltip: 'Más opciones',
+              onSelected: (value) async {
+                if (value == 'report') {
+                  showReportSheet(
+                    context,
+                    title: 'Reportar a ${view.other.displayName}',
+                    reportedUserId: view.other.id,
+                    listingId: view.isOwner ? null : view.listing.listing.id,
+                  );
+                  return;
+                }
+                final navigator = Navigator.of(context);
+                final blocked = await confirmAndBlock(
+                  context,
+                  userId: view.other.id!,
+                  displayName: view.other.displayName,
+                );
+                if (blocked && !widget.embedded) navigator.pop();
+              },
+              itemBuilder: (context) => const [
+                PopupMenuItem(value: 'report', child: Text('Reportar')),
+                PopupMenuItem(value: 'block', child: Text('Bloquear')),
+              ],
             ),
         ],
       ),

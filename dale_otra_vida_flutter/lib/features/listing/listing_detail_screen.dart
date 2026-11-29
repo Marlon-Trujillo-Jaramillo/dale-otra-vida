@@ -14,6 +14,7 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/widgets.dart';
 import '../map/zone_map.dart';
+import '../blocks/block_actions.dart';
 import '../reports/report_sheet.dart';
 import '../reviews/review_dialog.dart';
 import '../reviews/review_gate.dart';
@@ -458,6 +459,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                         ),
                         const SizedBox(height: AppSpacing.l),
                         ..._buildExpiredNotice(listing),
+                        ..._buildHiddenNotice(listing),
                         _buildInfoCards(listing),
                         const SizedBox(height: AppSpacing.l),
                         _buildDescription(listing),
@@ -533,6 +535,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                           ),
                           const SizedBox(height: AppSpacing.l),
                           ..._buildExpiredNotice(listing),
+                          ..._buildHiddenNotice(listing),
                           _buildInfoCards(listing),
                           const SizedBox(height: AppSpacing.l),
                           _buildDescription(listing),
@@ -977,6 +980,27 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
     ];
   }
 
+  /// Shown to the owner when 3 or more members reported the listing.
+  List<Widget> _buildHiddenNotice(Listing listing) {
+    if (!_view.isMine || !listing.hidden) return const [];
+    return [
+      Container(
+        padding: const EdgeInsets.all(AppSpacing.m),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          border: Border.all(color: AppColors.danger),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Text(
+          'Varias personas reportaron esta publicación. Está oculta para los '
+          'demás hasta que la revisemos.',
+          style: AppTypography.body,
+        ),
+      ),
+      const SizedBox(height: AppSpacing.l),
+    ];
+  }
+
   List<Widget> _buildReportLink() {
     if (_view.isMine) return const [];
     return [
@@ -997,6 +1021,25 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
           ),
           label: Text(
             'Reportar publicación',
+            style: AppTypography.bodyStrong.copyWith(color: AppColors.danger),
+          ),
+        ),
+      ),
+      Align(
+        alignment: Alignment.centerLeft,
+        child: TextButton.icon(
+          onPressed: () async {
+            final navigator = Navigator.of(context);
+            final blocked = await confirmAndBlock(
+              context,
+              userId: _view.owner.id!,
+              displayName: _view.owner.displayName,
+            );
+            if (blocked) navigator.pop();
+          },
+          icon: const Icon(Icons.block, size: 18, color: AppColors.danger),
+          label: Text(
+            'Bloquear a ${_view.owner.displayName}',
             style: AppTypography.bodyStrong.copyWith(color: AppColors.danger),
           ),
         ),

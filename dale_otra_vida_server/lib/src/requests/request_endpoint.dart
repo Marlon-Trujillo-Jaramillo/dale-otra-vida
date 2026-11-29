@@ -1,7 +1,8 @@
 import 'package:serverpod/serverpod.dart';
 
-import '../common/current_profile.dart';
+import '../blocks/blocks.dart';
 import '../chat/chat_messages.dart';
+import '../common/current_profile.dart';
 import '../generated/protocol.dart';
 import '../listings/listing_views.dart';
 import '../notifications/notify.dart';
@@ -66,6 +67,16 @@ class RequestEndpoint extends Endpoint {
         throw NotAllowedException(
           message: 'No puedes pedir tu propia publicación.',
         );
+      }
+      // Hidden by reports or blocked either way: it looks like it is gone.
+      if (listing.hidden ||
+          await isBlockedBetween(
+            session,
+            profile.id!,
+            listing.ownerId,
+            transaction: transaction,
+          )) {
+        throw ArgumentError('La publicación no está disponible.');
       }
       final isLoan = listing.type == ListingType.lend;
       // Loans are the one case where a theft can happen: only members with a
@@ -200,9 +211,12 @@ class RequestEndpoint extends Endpoint {
       );
     }
 
+    final blocked = await blockedIdsFor(session, profile.id!);
     final requests = await ListingRequest.db.find(
       session,
-      where: (t) => t.listingId.equals(listingId),
+      where: (t) => blocked.isEmpty
+          ? t.listingId.equals(listingId)
+          : t.listingId.equals(listingId) & t.requesterId.notInSet(blocked),
       orderByList: (t) => [t.createdAt.desc(), t.id.desc()],
       limit: 100,
     );
@@ -270,7 +284,16 @@ class RequestEndpoint extends Endpoint {
       session,
       where: (t) => t.id.inSet(listingIds),
     );
-    final listingViews = await toViews(session, listings, profile);
+    // Listings of blocked members, or hidden by reports, are gone for the
+    // requester.
+    final blocked = await blockedIdsFor(session, profile.id!);
+    final shown = [
+      for (final listing in listings)
+        if (!blocked.contains(listing.ownerId) &&
+            (!listing.hidden || listing.ownerId == profile.id))
+          listing,
+    ];
+    final listingViews = await toViews(session, shown, profile);
     final listingViewById = {
       for (final view in listingViews) view.listing.id!: view,
     };
@@ -287,11 +310,12 @@ class RequestEndpoint extends Endpoint {
 
     return [
       for (final request in requests)
-        MyRequestView(
-          request: request,
-          listing: listingViewById[request.listingId]!,
-          conversationId: conversationIdByListingId[request.listingId],
-        ),
+        if (listingViewById.containsKey(request.listingId))
+          MyRequestView(
+            request: request,
+            listing: listingViewById[request.listingId]!,
+            conversationId: conversationIdByListingId[request.listingId],
+          ),
     ];
   }
 
@@ -332,6 +356,17 @@ class RequestEndpoint extends Endpoint {
       );
       if (request == null) {
         throw ArgumentError('Solicitud no encontrada.');
+      }
+
+      if (await isBlockedBetween(
+        session,
+        profile.id!,
+        request.requesterId,
+        transaction: transaction,
+      )) {
+        throw NotAllowedException(
+          message: 'Esta solicitud ya no está disponible.',
+        );
       }
 
       // While we waited for the listing lock another request may have
@@ -553,9 +588,7 @@ class RequestEndpoint extends Endpoint {
 
       if (wasAccepted && listing != null) {
         if (listing.status == ListingStatus.delivered) {
-          throw NotAllowedException(
-            message: 'La entrega ya se completó.',
-          );
+          throw NotAllowedException(message: 'La entrega ya se completó.');
         }
       }
 

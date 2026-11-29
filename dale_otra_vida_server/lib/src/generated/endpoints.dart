@@ -32,6 +32,7 @@ import 'package:serverpod_auth_idp_server/serverpod_auth_idp_server.dart'
 import '../auth/email_idp_endpoint.dart' as _iuc1hd5t;
 import '../auth/google_idp_endpoint.dart' as _i71axiz0;
 import '../auth/jwt_refresh_endpoint.dart' as _inwq3ztq;
+import '../blocks/block_endpoint.dart' as _icjtblqz;
 import '../chat/chat_endpoint.dart' as _i3w57des;
 import '../feedback/feedback_endpoint.dart' as _i3n4p88h;
 import '../identity/identity_endpoint.dart' as _iyf8mysx;
@@ -73,6 +74,12 @@ class Endpoints extends _is.EndpointDispatch {
         ..initialize(
           server,
           'jwtRefresh',
+          null,
+        ),
+      'block': _icjtblqz.BlockEndpoint()
+        ..initialize(
+          server,
+          'block',
           null,
         ),
       'chat': _i3w57des.ChatEndpoint()
@@ -417,6 +424,59 @@ class Endpoints extends _is.EndpointDispatch {
                         session,
                         refreshToken: params['refreshToken'],
                       ),
+        ),
+      },
+    );
+    connectors['block'] = _is.EndpointConnector(
+      name: 'block',
+      endpoint: endpoints['block']!,
+      methodConnectors: {
+        'block': _is.MethodConnector(
+          name: 'block',
+          params: {
+            'userId': _is.ParameterDescription(
+              name: 'userId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['block'] as _icjtblqz.BlockEndpoint).block(
+                session,
+                params['userId'],
+              ),
+        ),
+        'unblock': _is.MethodConnector(
+          name: 'unblock',
+          params: {
+            'userId': _is.ParameterDescription(
+              name: 'userId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['block'] as _icjtblqz.BlockEndpoint).unblock(
+                    session,
+                    params['userId'],
+                  ),
+        ),
+        'mine': _is.MethodConnector(
+          name: 'mine',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['block'] as _icjtblqz.BlockEndpoint).mine(session),
         ),
       },
     );

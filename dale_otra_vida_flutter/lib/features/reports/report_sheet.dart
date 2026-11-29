@@ -10,12 +10,34 @@ import '../../core/widgets/widgets.dart';
 
 String reportReasonLabel(ReportReason reason) {
   return switch (reason) {
-    ReportReason.spam => 'Spam o publicidad',
     ReportReason.scam => 'Estafa o pide datos bancarios',
-    ReportReason.inappropriate => 'Contenido o trato inapropiado',
-    ReportReason.unsafeFood => 'Alimento en mal estado',
-    ReportReason.other => 'Otro motivo',
+    ReportReason.prohibited => 'Contenido prohibido',
+    ReportReason.harassment => 'Acoso o trato inapropiado',
+    ReportReason.noShow => 'No se presentó',
   };
+}
+
+/// Sends a report to the server. Tests replace it.
+typedef ReportSender =
+    Future<void> Function(
+      ReportReason reason, {
+      int? reportedUserId,
+      int? listingId,
+      String? details,
+    });
+
+Future<void> _sendToServer(
+  ReportReason reason, {
+  int? reportedUserId,
+  int? listingId,
+  String? details,
+}) async {
+  await client.report.create(
+    reason,
+    reportedUserId: reportedUserId,
+    listingId: listingId,
+    details: details,
+  );
 }
 
 /// Reports a member and/or a listing: bottom sheet on phones, dialog on wide
@@ -26,7 +48,7 @@ Future<void> showReportSheet(
   int? reportedUserId,
   int? listingId,
 }) async {
-  final form = _ReportForm(
+  final form = ReportForm(
     title: title,
     reportedUserId: reportedUserId,
     listingId: listingId,
@@ -58,22 +80,28 @@ Future<void> showReportSheet(
   }
 }
 
-class _ReportForm extends StatefulWidget {
-  const _ReportForm({
+/// The report form: reason, optional comment (500 characters at most) and
+/// send button. Pops `true` when the report was sent.
+class ReportForm extends StatefulWidget {
+  const ReportForm({
+    super.key,
     required this.title,
     this.reportedUserId,
     this.listingId,
+    this.onSend = _sendToServer,
   });
+
+  final ReportSender onSend;
 
   final String title;
   final int? reportedUserId;
   final int? listingId;
 
   @override
-  State<_ReportForm> createState() => _ReportFormState();
+  State<ReportForm> createState() => _ReportFormState();
 }
 
-class _ReportFormState extends State<_ReportForm> {
+class _ReportFormState extends State<ReportForm> {
   ReportReason? _reason;
   bool _sending = false;
   String? _error;
@@ -93,11 +121,11 @@ class _ReportFormState extends State<_ReportForm> {
       _error = null;
     });
     try {
-      await client.report.create(
+      await widget.onSend(
         reason,
         reportedUserId: widget.reportedUserId,
         listingId: widget.listingId,
-        details: _details.text,
+        details: _details.text.trim().isEmpty ? null : _details.text.trim(),
       );
       if (mounted) Navigator.of(context).pop(true);
     } on NotAllowedException catch (e) {

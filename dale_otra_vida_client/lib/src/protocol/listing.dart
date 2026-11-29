@@ -30,6 +30,7 @@ abstract class Listing
     required this.category,
     required this.condition,
     _igczfm3x.ListingStatus? status,
+    bool? hidden,
     required this.photoUrls,
     this.expiresAt,
     this.price,
@@ -47,6 +48,7 @@ abstract class Listing
     DateTime? createdAt,
     DateTime? updatedAt,
   }) : status = status ?? _igczfm3x.ListingStatus.available,
+       hidden = hidden ?? false,
        createdAt = createdAt ?? DateTime.now(),
        updatedAt = updatedAt ?? DateTime.now();
 
@@ -59,6 +61,7 @@ abstract class Listing
     required _issw2w8j.Category category,
     required _ittj06x2.ItemCondition condition,
     _igczfm3x.ListingStatus? status,
+    bool? hidden,
     required List<String> photoUrls,
     DateTime? expiresAt,
     int? price,
@@ -97,6 +100,9 @@ abstract class Listing
           : _igczfm3x.ListingStatus.fromJson(
               (jsonSerialization['status'] as String),
             ),
+      hidden: jsonSerialization['hidden'] == null
+          ? null
+          : _isc.BoolJsonExtension.fromJson(jsonSerialization['hidden']),
       photoUrls: _ilolbpul.Protocol().deserialize<List<String>>(
         jsonSerialization['photoUrls'],
       ),
@@ -155,6 +161,10 @@ abstract class Listing
 
   _igczfm3x.ListingStatus status;
 
+  /// Hidden until review after 3 or more reports from different members. Only
+  /// the owner still sees it.
+  bool hidden;
+
   List<String> photoUrls;
 
   /// Required for food.
@@ -210,6 +220,7 @@ abstract class Listing
     _issw2w8j.Category? category,
     _ittj06x2.ItemCondition? condition,
     _igczfm3x.ListingStatus? status,
+    bool? hidden,
     List<String>? photoUrls,
     DateTime? expiresAt = const _isc.$UndefinedDateTime(),
     int? price,
@@ -239,6 +250,7 @@ abstract class Listing
       'category': category.toJson(),
       'condition': condition.toJson(),
       'status': status.toJson(),
+      'hidden': hidden,
       'photoUrls': photoUrls.toJson(),
       if (expiresAt != null) 'expiresAt': expiresAt?.toJson(),
       if (price != null) 'price': price,
@@ -270,6 +282,7 @@ abstract class Listing
       'category': category.toJson(),
       'condition': condition.toJson(),
       'status': status.toJson(),
+      'hidden': hidden,
       'photoUrls': photoUrls.toJson(),
       if (expiresAt != null) 'expiresAt': expiresAt?.toJson(),
       if (price != null) 'price': price,
@@ -307,6 +320,7 @@ class _ListingImpl extends Listing {
     required _issw2w8j.Category category,
     required _ittj06x2.ItemCondition condition,
     _igczfm3x.ListingStatus? status,
+    bool? hidden,
     required List<String> photoUrls,
     DateTime? expiresAt,
     int? price,
@@ -332,6 +346,7 @@ class _ListingImpl extends Listing {
          category: category,
          condition: condition,
          status: status,
+         hidden: hidden,
          photoUrls: photoUrls,
          expiresAt: expiresAt,
          price: price,
@@ -363,6 +378,7 @@ class _ListingImpl extends Listing {
     _issw2w8j.Category? category,
     _ittj06x2.ItemCondition? condition,
     _igczfm3x.ListingStatus? status,
+    bool? hidden,
     List<String>? photoUrls,
     DateTime? expiresAt = const _isc.$UndefinedDateTime(),
     Object? price = _Undefined,
@@ -389,6 +405,7 @@ class _ListingImpl extends Listing {
       category: category ?? this.category,
       condition: condition ?? this.condition,
       status: status ?? this.status,
+      hidden: hidden ?? this.hidden,
       photoUrls: photoUrls ?? this.photoUrls.map((e0) => e0).toList(),
       expiresAt: expiresAt is _isc.UndefinedSentinel
           ? this.expiresAt

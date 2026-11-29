@@ -9,6 +9,9 @@ fields:
   category: Category
   condition: ItemCondition
   status: ListingStatus, default=available
+  ### Hidden until review after 3 or more reports from different members. Only
+  ### the owner still sees it.
+  hidden: bool, default=false
   photoUrls: List<String>
   ### Required for food.
   expiresAt: DateTime?

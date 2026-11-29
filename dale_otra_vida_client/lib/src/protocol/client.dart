@@ -335,6 +335,38 @@ class EndpointJwtRefresh extends _iacc.EndpointRefreshJwtTokens {
       );
 }
 
+/// Blocking members: nobody blocked can write to you or see your listings,
+/// and you stop seeing theirs.
+/// {@category Endpoint}
+class EndpointBlock extends _isc.EndpointRef {
+  EndpointBlock(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'block';
+
+  /// Blocks [userId]. Blocking twice does nothing.
+  _ida.Future<void> block(int userId) => caller.callServerEndpoint<void>(
+    'block',
+    'block',
+    {'userId': userId},
+  );
+
+  /// Unblocks [userId]. Does nothing if they were not blocked.
+  _ida.Future<void> unblock(int userId) => caller.callServerEndpoint<void>(
+    'block',
+    'unblock',
+    {'userId': userId},
+  );
+
+  /// Members the caller blocked, newest block first, without coordinates.
+  _ida.Future<List<_ibcyrd05.MemberProfile>> mine() =>
+      caller.callServerEndpoint<List<_ibcyrd05.MemberProfile>>(
+        'block',
+        'mine',
+        {},
+      );
+}
+
 /// Chat between a listing owner and one interested member.
 /// {@category Endpoint}
 class EndpointChat extends _isc.EndpointRef {
@@ -669,7 +701,9 @@ class EndpointListing extends _isc.EndpointRef {
     },
   );
 
-  /// Returns a single listing by id, regardless of status.
+  /// Returns a single listing by id, regardless of status. Null when it does
+  /// not exist, is hidden by reports (except for its owner) or the owner and
+  /// the caller blocked each other.
   _ida.Future<_ijh8j4ei.ListingView?> byId(
     int id, {
     double? latitude,
@@ -908,8 +942,9 @@ class EndpointReport extends _isc.EndpointRef {
   @override
   String get name => 'report';
 
-  /// Reports a member, a listing or both. Repeating the same report within
-  /// a day returns the existing one.
+  /// Reports a member, a listing or both. Reporting the same thing again
+  /// returns the existing report and counts once. With [hideThreshold]
+  /// reports from different members the listing is hidden until review.
   _ida.Future<_is9y7yz2.Report> create(
     _i72va9fa.ReportReason reason, {
     int? reportedUserId,
@@ -1113,6 +1148,7 @@ class Client extends _isc.ServerpodClientShared {
     emailIdp = EndpointEmailIdp(this);
     googleIdp = EndpointGoogleIdp(this);
     jwtRefresh = EndpointJwtRefresh(this);
+    block = EndpointBlock(this);
     chat = EndpointChat(this);
     feedback = EndpointFeedback(this);
     identity = EndpointIdentity(this);
@@ -1132,6 +1168,8 @@ class Client extends _isc.ServerpodClientShared {
   late final EndpointGoogleIdp googleIdp;
 
   late final EndpointJwtRefresh jwtRefresh;
+
+  late final EndpointBlock block;
 
   late final EndpointChat chat;
 
@@ -1162,6 +1200,7 @@ class Client extends _isc.ServerpodClientShared {
     'emailIdp': emailIdp,
     'googleIdp': googleIdp,
     'jwtRefresh': jwtRefresh,
+    'block': block,
     'chat': chat,
     'feedback': feedback,
     'identity': identity,
