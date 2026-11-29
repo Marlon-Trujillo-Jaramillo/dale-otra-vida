@@ -299,7 +299,7 @@ const _renamedDemoListings = {
 };
 
 /// Gives every demo listing without photos its illustration: uploads the file
-/// to public storage once (`demo/fotos/<file>`) and stores the path. Also fixes demo
+/// to public storage once (`demo/v3/<file>`, as image/jpeg) and stores the path. Also fixes demo
 /// worlds seeded before the illustrations existed. A missing asset is skipped
 /// so sign-in never fails because of a photo.
 Future<void> _ensurePhotos(Session session) async {
@@ -322,7 +322,9 @@ Future<void> _ensurePhotos(Session session) async {
     }
     final file = demoPhotoByTitle[listing.title];
     if (file == null) continue;
-    final path = 'demo/fotos/$file';
+    // v3: the first upload had no content type and Flutter web could not
+    // decode it; a new folder makes existing demo listings re-upload.
+    final path = 'demo/v3/$file';
     if (listing.photoUrls.length == 1 && listing.photoUrls.single == path) {
       continue;
     }
@@ -339,6 +341,12 @@ Future<void> _ensurePhotos(Session session) async {
           storageId: 'public',
           path: path,
           byteData: ByteData.sublistView(Uint8List.fromList(bytes)),
+          options: const StoreFileOptions(
+            metadata: FileMetadata(
+              contentType: 'image/jpeg',
+              cacheControl: 'public, max-age=604800',
+            ),
+          ),
         );
       }
       await Listing.db.updateRow(session, listing.copyWith(photoUrls: [path]));
