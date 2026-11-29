@@ -155,6 +155,25 @@ void main() {
         expect(neighbors.length, greaterThan(1));
       });
 
+      test('every demo listing has its illustration in storage', () async {
+        final session = sessionBuilder.build();
+        final listings = await Listing.db.find(
+          session,
+          where: (t) => t.isDemo.equals(true),
+        );
+        for (final l in listings) {
+          expect(l.photoUrls, hasLength(1), reason: l.title);
+          expect(
+            await session.storage.fileExists(
+              storageId: 'public',
+              path: l.photoUrls.single,
+            ),
+            isTrue,
+            reason: l.photoUrls.single,
+          );
+        }
+      });
+
       test('the demo can read its profile, map and stats', () async {
         final area = await endpoints.listing.inArea(
           demo,

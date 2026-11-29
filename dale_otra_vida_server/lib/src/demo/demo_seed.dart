@@ -1,3 +1,6 @@
+import 'dart:io';
+import 'dart:typed_data';
+
 import 'package:serverpod/serverpod.dart';
 import 'package:serverpod_auth_idp_server/core.dart';
 
@@ -27,6 +30,7 @@ Future<MemberProfile> ensureDemoWorld(Session session) async {
     });
   }
   await _refreshFood(session);
+  await _ensurePhotos(session);
   return _acceptCurrentPolicy(session, (await _findDemo(session))!);
 }
 
@@ -259,4 +263,51 @@ Future<MemberProfile> _acceptCurrentPolicy(
     ),
     columns: (t) => [t.privacyAcceptedVersion, t.privacyAcceptedAt],
   );
+}
+
+/// Illustration for each demo listing, by title (sources in assets/demo/).
+const demoPhotoByTitle = {
+  'Arepas y pan del día': 'arepas-pan.jpg',
+  'Abrigos de niña talla 6': 'abrigos-nina.jpg',
+  'Novelas colombianas': 'novelas.jpg',
+  'Bicicleta de ruta rin 28': 'bicicleta.jpg',
+  'Mesa de comedor de madera': 'mesa-comedor.jpg',
+  'Juguetes de madera para armar': 'juguetes-madera.jpg',
+  'Verduras de mi huerta': 'verduras.jpg',
+  'Licuadora Oster': 'licuadora.jpg',
+};
+
+/// Gives every demo listing without photos its illustration: uploads the file
+/// to public storage once (`demo/<file>`) and stores the path. Also fixes demo
+/// worlds seeded before the illustrations existed. A missing asset is skipped
+/// so sign-in never fails because of a photo.
+Future<void> _ensurePhotos(Session session) async {
+  final listings = await Listing.db.find(
+    session,
+    where: (t) => t.isDemo.equals(true),
+  );
+  for (final listing in listings) {
+    final file = demoPhotoByTitle[listing.title];
+    if (file == null || listing.photoUrls.isNotEmpty) continue;
+    final path = 'demo/$file';
+    try {
+      final exists = await session.storage.fileExists(
+        storageId: 'public',
+        path: path,
+      );
+      if (!exists) {
+        final asset = File('assets/demo/$file');
+        if (!asset.existsSync()) continue;
+        final bytes = await asset.readAsBytes();
+        await session.storage.storeFile(
+          storageId: 'public',
+          path: path,
+          byteData: ByteData.sublistView(Uint8List.fromList(bytes)),
+        );
+      }
+      await Listing.db.updateRow(session, listing.copyWith(photoUrls: [path]));
+    } on Exception catch (e) {
+      session.log('Demo photo $path skipped: $e', level: LogLevel.warning);
+    }
+  }
 }

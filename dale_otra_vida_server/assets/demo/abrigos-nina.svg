@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900">
+<defs><radialGradient id="l" cx="0.35" cy="0.3" r="0.9"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.55"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient></defs>
+<rect width="1200" height="900" fill="#F8DCE2"/><rect width="1200" height="900" fill="url(#l)"/>
+<ellipse cx="600" cy="760" rx="380" ry="46" fill="#1E3A2F" opacity="0.10"/>
+
+<path d="M600 160 v40" stroke="#6B4A3A" stroke-width="12" stroke-linecap="round" fill="none"/>
+<path d="M600 160 a26 26 0 1 1 26 -26" stroke="#6B4A3A" stroke-width="12" fill="none" stroke-linecap="round"/>
+<path d="M600 200 L420 270 L790 270 Z" fill="none" stroke="#6B4A3A" stroke-width="12" stroke-linejoin="round"/>
+<path d="M470 270 H730 L820 330 L860 560 L790 575 L770 420 L760 720 H440 L430 420 L410 575 L340 560 L380 330 Z" fill="#E58FA6"/>
+<path d="M530 270 L600 360 L670 270" fill="#F7C4D0"/>
+<path d="M600 360 V720" stroke="#C96F88" stroke-width="10"/>
+<g fill="#FFF4E8"><circle cx="630" cy="430" r="16"/><circle cx="630" cy="520" r="16"/><circle cx="630" cy="610" r="16"/></g>
+<path d="M470 560 h80 v50 h-80 z" fill="#D97A93"/></svg>
