@@ -24,10 +24,13 @@ class HomeController extends ChangeNotifier {
   HomeController({
     required this.profile,
     ListingFeedFetch? fetchFeed,
-  }) : _fetchFeed = fetchFeed ?? client.listing.feed;
+    Future<({double lat, double lng})?> Function()? locate,
+  }) : _fetchFeed = fetchFeed ?? client.listing.feed,
+       _locate = locate ?? currentApproxLocation;
 
   final MemberProfile profile;
   final ListingFeedFetch _fetchFeed;
+  final Future<({double lat, double lng})?> Function() _locate;
 
   ListingTypeUi? selectedType;
   CategoryUi? selectedCategory;
@@ -47,9 +50,19 @@ class HomeController extends ChangeNotifier {
   int _gen = 0;
   bool _disposed = false;
 
+  /// Cuánto se espera la ubicación antes de rendirse: el permiso del navegador
+  /// puede quedar sin respuesta para siempre si el usuario ignora el aviso.
+  static const locationWait = Duration(seconds: 12);
+
+  /// Carga el feed de una vez (sin ubicación) y, si después llega la
+  /// ubicación, lo recarga con distancias. Antes se esperaba la ubicación
+  /// primero y, con el aviso de permiso sin responder, el feed nunca cargaba.
   Future<void> init() async {
-    location = await currentApproxLocation();
-    if (_disposed) return;
+    final first = _load(refresh: true);
+    final approx = await _locate().timeout(locationWait, onTimeout: () => null);
+    await first;
+    if (_disposed || approx == null) return;
+    location = approx;
     await _load(refresh: true);
   }
 
