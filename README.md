@@ -6,7 +6,7 @@ neighbors in Medellín, so things you no longer use get a second life.
 Built in one week as a university project (Pensamiento Creativo, Institución Universitaria
 Pascual Bravo) by a solo developer. It runs on Android, iOS and the web from a single codebase.
 
-**Live demo:** https://dale-otra-vida.serverpod.space (installable as a PWA)
+**App in production (installable PWA):** https://dale-otra-vida.serverpod.space. Tap **"Explorar la demo"** on the sign-in screen to look around without creating an account: it opens a read-only demo account with sample listings and real CC0 photos (writes are blocked on the server).
 
 [![Tests](https://github.com/Marlon-Trujillo-Jaramillo/dale-otra-vida/actions/workflows/tests.yml/badge.svg)](https://github.com/Marlon-Trujillo-Jaramillo/dale-otra-vida/actions/workflows/tests.yml)
 [![Analyze](https://github.com/Marlon-Trujillo-Jaramillo/dale-otra-vida/actions/workflows/analyze.yml/badge.svg)](https://github.com/Marlon-Trujillo-Jaramillo/dale-otra-vida/actions/workflows/analyze.yml)
@@ -49,7 +49,7 @@ Pascual Bravo) by a solo developer. It runs on Android, iOS and the web from a s
 
 - **Sign-in** with email and verification code, or with Google.
 - **Feed of nearby listings** with type and category filters, search, and a "closest first"
-  sort.
+  sort. The feed loads right away and does not wait for the location permission.
 - **Map** of the listings in the visible area. Markers show an approximate zone (~100 m),
   never an exact address.
 - **Publish** with up to 5 photos, compressed on the device before upload. Fields depend on
@@ -60,8 +60,9 @@ Pascual Bravo) by a solo developer. It runs on Android, iOS and the web from a s
   database row locks.
 - **Real-time chat** over WebSockets, with a safety banner, quick replies and a safe meeting
   point proposal.
-- **Trust.** After a delivery both sides rate each other. Profiles show the rating, reviews
-  and number of deliveries, and members or listings can be reported.
+- **Trust and safety.** After a delivery both sides rate each other. Profiles show the rating, reviews
+  and number of deliveries. Members and listings can be **reported** (fixed reasons: scam, prohibited content, harassment, no-show) and members can be **blocked**; blocking is enforced on the server (lists, details, profiles, requests and chat), and a listing with 3 or more reports from different people is hidden.
+- **Demo account.** A read-only account with invented Medellín data and real CC0 photos, with writes rejected on the server, so anyone can explore the app before signing up.
 - **Notifications** for new requests, reservations, messages, deliveries, reviews and food
   that is about to expire.
 - **Responsive layouts.** Phones get a bottom bar, tablets a navigation rail, and desktop web
