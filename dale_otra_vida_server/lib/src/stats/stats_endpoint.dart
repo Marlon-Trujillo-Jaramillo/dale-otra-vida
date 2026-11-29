@@ -24,6 +24,7 @@ class StatsEndpoint extends Endpoint {
         session,
         where: (t) =>
             t.status.equals(ListingStatus.available) &
+            t.hidden.equals(false) &
             (t.category.notEquals(Category.food) | (t.expiresAt > now)),
       ),
       memberCount: await MemberProfile.db.count(session),

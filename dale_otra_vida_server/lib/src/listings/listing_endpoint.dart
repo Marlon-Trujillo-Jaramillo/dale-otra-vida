@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:serverpod/serverpod.dart';
 
+import '../blocks/blocks.dart';
 import '../chat/chat_messages.dart';
 import '../common/current_profile.dart';
 import '../common/dates.dart';
@@ -262,9 +263,7 @@ class ListingEndpoint extends Endpoint {
         );
       }
       if (listing.returnDate!.isAfter(now.add(const Duration(days: 31)))) {
-        throw ArgumentError(
-          'Un préstamo puede durar como máximo 30 días.',
-        );
+        throw ArgumentError('Un préstamo puede durar como máximo 30 días.');
       }
       final deposit = listing.depositAmount;
       if (deposit != null && (deposit < 1000 || deposit > 10000000)) {
@@ -383,9 +382,11 @@ class ListingEndpoint extends Endpoint {
     final lng = hasValidCoords ? longitude : null;
     final byDistance = nearest == true && lat != null && lng != null;
 
+    final blocked = await blockedIdsFor(session, profile.id!);
     final rows = await Listing.db.find(
       session,
-      where: (t) => _visibleWhere(t, type: type, category: category, query: q),
+      where: (t) =>
+          _visibleWhere(t, blocked, type: type, category: category, query: q),
       orderByList: (t) => [t.createdAt.desc(), t.id.desc()],
       limit: byDistance ? 300 : limit,
       offset: byDistance ? 0 : offset,
@@ -435,10 +436,11 @@ class ListingEndpoint extends Endpoint {
       );
     }
 
+    final blocked = await blockedIdsFor(session, profile.id!);
     final rows = await Listing.db.find(
       session,
       where: (t) =>
-          _visibleWhere(t, type: type, category: category) &
+          _visibleWhere(t, blocked, type: type, category: category) &
           (t.latitude >= south) &
           (t.latitude <= north) &
           (t.longitude >= west) &
@@ -460,16 +462,19 @@ class ListingEndpoint extends Endpoint {
     );
   }
 
-  /// Listings the feed and the map show: available and, for food, not
-  /// expired.
+  /// Listings the feed and the map show: available, not hidden by reports,
+  /// not from [blocked] members and, for food, not expired.
   Expression _visibleWhere(
-    ListingTable t, {
+    ListingTable t,
+    Set<int> blocked, {
     ListingType? type,
     Category? category,
     String? query,
   }) {
     final now = DateTime.now().toUtc();
-    var expr = t.status.equals(ListingStatus.available);
+    var expr =
+        t.status.equals(ListingStatus.available) & t.hidden.equals(false);
+    if (blocked.isNotEmpty) expr = expr & t.ownerId.notInSet(blocked);
 
     if (type != null) expr = expr & t.type.equals(type);
     if (category != null) expr = expr & t.category.equals(category);
@@ -483,7 +488,9 @@ class ListingEndpoint extends Endpoint {
     return expr & (t.category.notEquals(Category.food) | (t.expiresAt > now));
   }
 
-  /// Returns a single listing by id, regardless of status.
+  /// Returns a single listing by id, regardless of status. Null when it does
+  /// not exist, is hidden by reports (except for its owner) or the owner and
+  /// the caller blocked each other.
   Future<ListingView?> byId(
     Session session,
     int id, {
@@ -493,6 +500,11 @@ class ListingEndpoint extends Endpoint {
     final profile = await currentProfile(session);
     final listing = await Listing.db.findById(session, id);
     if (listing == null) return null;
+    if (listing.ownerId != profile.id! &&
+        (listing.hidden ||
+            await isBlockedBetween(session, profile.id!, listing.ownerId))) {
+      return null;
+    }
 
     final hasValidCoords =
         latitude != null &&
@@ -652,10 +664,7 @@ class ListingEndpoint extends Endpoint {
       }
 
       final now = DateTime.now().toUtc();
-      final updated = listing.copyWith(
-        status: status,
-        updatedAt: now,
-      );
+      final updated = listing.copyWith(status: status, updatedAt: now);
       final saved = await Listing.db.updateRow(
         session,
         updated,

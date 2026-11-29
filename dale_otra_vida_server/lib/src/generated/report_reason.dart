@@ -13,24 +13,21 @@
 import 'package:serverpod/serverpod.dart' as _is;
 
 enum ReportReason implements _is.SerializableModel {
-  spam,
   scam,
-  inappropriate,
-  unsafeFood,
-  other;
+  prohibited,
+  harassment,
+  noShow;
 
   static ReportReason fromJson(String name) {
     switch (name) {
-      case 'spam':
-        return ReportReason.spam;
       case 'scam':
         return ReportReason.scam;
-      case 'inappropriate':
-        return ReportReason.inappropriate;
-      case 'unsafeFood':
-        return ReportReason.unsafeFood;
-      case 'other':
-        return ReportReason.other;
+      case 'prohibited':
+        return ReportReason.prohibited;
+      case 'harassment':
+        return ReportReason.harassment;
+      case 'noShow':
+        return ReportReason.noShow;
       default:
         throw ArgumentError(
           'Value "$name" cannot be converted to "ReportReason"',

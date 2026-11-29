@@ -298,7 +298,7 @@ void main() {
     });
 
     group('report.create', () {
-      test('stores a report and dedupes repeats within a day', () async {
+      test('stores a report and dedupes repeats', () async {
         final view = await createListing();
         final first = await endpoints.report.create(
           requester,
@@ -318,7 +318,7 @@ void main() {
 
         final userOnly = await endpoints.report.create(
           requester,
-          ReportReason.spam,
+          ReportReason.prohibited,
           reportedUserId: ownerProfile.id,
         );
         expect(userOnly.id, isNot(first.id));
@@ -330,13 +330,13 @@ void main() {
           final denied = throwsA(isA<NotAllowedException>());
           final view = await createListing();
           await expectLater(
-            endpoints.report.create(requester, ReportReason.other),
+            endpoints.report.create(requester, ReportReason.harassment),
             denied,
           );
           await expectLater(
             endpoints.report.create(
               requester,
-              ReportReason.other,
+              ReportReason.harassment,
               reportedUserId: requesterProfile.id,
             ),
             denied,
@@ -344,7 +344,7 @@ void main() {
           await expectLater(
             endpoints.report.create(
               owner,
-              ReportReason.other,
+              ReportReason.harassment,
               listingId: view.listing.id,
             ),
             denied,
@@ -352,7 +352,7 @@ void main() {
           await expectLater(
             endpoints.report.create(
               requester,
-              ReportReason.other,
+              ReportReason.harassment,
               reportedUserId: strangerProfile.id,
               listingId: view.listing.id,
             ),

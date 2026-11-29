@@ -21,6 +21,8 @@ import 'package:dale_otra_vida_server/src/generated/identity_review_item.dart'
     as _i6n6zdsp;
 import 'package:dale_otra_vida_server/src/generated/listing_view.dart'
     as _ilhjw925;
+import 'package:dale_otra_vida_server/src/generated/member_profile.dart'
+    as _ivdene5f;
 import 'package:dale_otra_vida_server/src/generated/my_request_view.dart'
     as _ij0l268m;
 import 'package:dale_otra_vida_server/src/generated/pending_review.dart'
@@ -37,6 +39,7 @@ import 'package:serverpod_auth_idp_server/serverpod_auth_idp_server.dart'
     as _iais;
 import 'account_type.dart' as _itrmkf8a;
 import 'app_notification.dart' as _ip1vhxmg;
+import 'block.dart' as _i4zx6p2m;
 import 'category.dart' as _issw2w8j;
 import 'chat_message.dart' as _ivuncx2e;
 import 'community_impact.dart' as _iukzfy8n;
@@ -73,6 +76,7 @@ import 'review_view.dart' as _io58qecx;
 import 'typing_event.dart' as _i7vdrlln;
 export 'account_type.dart';
 export 'app_notification.dart';
+export 'block.dart';
 export 'category.dart';
 export 'chat_message.dart';
 export 'community_impact.dart';
@@ -123,6 +127,7 @@ class Protocol extends _is.DatabaseSerializationManager
         types: const [
           _is.getType<_itrmkf8a.AccountType>,
           _is.getType<_ip1vhxmg.AppNotification>,
+          _is.getType<_i4zx6p2m.Block>,
           _is.getType<_issw2w8j.Category>,
           _is.getType<_ivuncx2e.ChatMessage>,
           _is.getType<_iukzfy8n.CommunityImpact>,
@@ -159,6 +164,7 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_i7vdrlln.TypingEvent>,
           _is.getType<_itrmkf8a.AccountType?>,
           _is.getType<_ip1vhxmg.AppNotification?>,
+          _is.getType<_i4zx6p2m.Block?>,
           _is.getType<_issw2w8j.Category?>,
           _is.getType<_ivuncx2e.ChatMessage?>,
           _is.getType<_iukzfy8n.CommunityImpact?>,
@@ -196,6 +202,7 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<List<String>>,
           _is.getType<List<_ijuym7ok.ListingView>>,
           _is.getType<List<_io58qecx.ReviewView>>,
+          _is.getType<List<_ivdene5f.MemberProfile>>,
           _is.getType<List<_inonxfdt.ConversationView>>,
           _is.getType<List<_icgl1ktv.ChatMessage>>,
           _is.getType<List<_i6n6zdsp.IdentityReviewItem>>,
@@ -214,6 +221,7 @@ class Protocol extends _is.DatabaseSerializationManager
         classNames: const [
           'AccountType',
           'AppNotification',
+          'Block',
           'Category',
           'ChatMessage',
           'CommunityImpact',
@@ -441,6 +449,95 @@ class Protocol extends _is.DatabaseSerializationManager
             _isp.IndexElementDefinition(
               type: _isp.IndexElementDefinitionType.column,
               definition: 'refId',
+            ),
+          ],
+          type: 'btree',
+          isUnique: false,
+          isPrimary: false,
+        ),
+      ],
+      managed: true,
+    ),
+    _isp.TableDefinition(
+      name: 'block',
+      dartName: 'Block',
+      schema: 'public',
+      module: 'dale_otra_vida',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int?',
+          columnDefault: 'serial',
+        ),
+        _isp.ColumnDefinition(
+          name: 'blockerId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+        _isp.ColumnDefinition(
+          name: 'blockedId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+        _isp.ColumnDefinition(
+          name: 'createdAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+          columnDefault: 'now',
+        ),
+      ],
+      foreignKeys: [
+        _isp.ForeignKeyDefinition(
+          constraintName: 'block_fk_0',
+          columns: ['blockerId'],
+          referenceTable: 'member_profile',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.cascade,
+          matchType: null,
+        ),
+        _isp.ForeignKeyDefinition(
+          constraintName: 'block_fk_1',
+          columns: ['blockedId'],
+          referenceTable: 'member_profile',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.cascade,
+          matchType: null,
+        ),
+      ],
+      indexes: [
+        _isp.IndexDefinition(
+          indexName: 'block_pair_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'blockerId',
+            ),
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'blockedId',
+            ),
+          ],
+          type: 'btree',
+          isUnique: true,
+          isPrimary: false,
+        ),
+        _isp.IndexDefinition(
+          indexName: 'block_blocked_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'blockedId',
             ),
           ],
           type: 'btree',
@@ -863,6 +960,13 @@ class Protocol extends _is.DatabaseSerializationManager
           isNullable: false,
           dartType: 'protocol:ListingStatus',
           columnDefault: '\'available\'',
+        ),
+        _isp.ColumnDefinition(
+          name: 'hidden',
+          columnType: _isp.ColumnType.boolean,
+          isNullable: false,
+          dartType: 'bool',
+          columnDefault: 'false',
         ),
         _isp.ColumnDefinition(
           name: 'photoUrls',
@@ -1431,7 +1535,34 @@ class Protocol extends _is.DatabaseSerializationManager
           matchType: null,
         ),
       ],
-      indexes: [],
+      indexes: [
+        _isp.IndexDefinition(
+          indexName: 'report_listing_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'listingId',
+            ),
+          ],
+          type: 'btree',
+          isUnique: false,
+          isPrimary: false,
+        ),
+        _isp.IndexDefinition(
+          indexName: 'report_reporter_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'reporterId',
+            ),
+          ],
+          type: 'btree',
+          isUnique: false,
+          isPrimary: false,
+        ),
+      ],
       managed: true,
     ),
     _isp.TableDefinition(
@@ -1583,6 +1714,9 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == _ip1vhxmg.AppNotification) {
       return _ip1vhxmg.AppNotification.fromJson(data) as T;
     }
+    if (t == _i4zx6p2m.Block) {
+      return _i4zx6p2m.Block.fromJson(data) as T;
+    }
     if (t == _issw2w8j.Category) {
       return _issw2w8j.Category.fromJson(data) as T;
     }
@@ -1691,6 +1825,9 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == _is.getType<_ip1vhxmg.AppNotification?>()) {
       return (data != null ? _ip1vhxmg.AppNotification.fromJson(data) : null)
           as T;
+    }
+    if (t == _is.getType<_i4zx6p2m.Block?>()) {
+      return (data != null ? _i4zx6p2m.Block.fromJson(data) : null) as T;
     }
     if (t == _is.getType<_issw2w8j.Category?>()) {
       return (data != null ? _issw2w8j.Category.fromJson(data) : null) as T;
@@ -1832,6 +1969,12 @@ class Protocol extends _is.DatabaseSerializationManager
               .toList()
           as T;
     }
+    if (t == List<_ivdene5f.MemberProfile>) {
+      return (data as List)
+              .map((e) => deserialize<_ivdene5f.MemberProfile>(e))
+              .toList()
+          as T;
+    }
     if (t == List<_inonxfdt.ConversationView>) {
       return (data as List)
               .map((e) => deserialize<_inonxfdt.ConversationView>(e))
@@ -1903,6 +2046,7 @@ class Protocol extends _is.DatabaseSerializationManager
     return switch (type) {
       _itrmkf8a.AccountType => 'AccountType',
       _ip1vhxmg.AppNotification => 'AppNotification',
+      _i4zx6p2m.Block => 'Block',
       _issw2w8j.Category => 'Category',
       _ivuncx2e.ChatMessage => 'ChatMessage',
       _iukzfy8n.CommunityImpact => 'CommunityImpact',
@@ -1958,6 +2102,8 @@ class Protocol extends _is.DatabaseSerializationManager
         return 'AccountType';
       case _ip1vhxmg.AppNotification():
         return 'AppNotification';
+      case _i4zx6p2m.Block():
+        return 'Block';
       case _issw2w8j.Category():
         return 'Category';
       case _ivuncx2e.ChatMessage():
@@ -2057,6 +2203,9 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (dataClassName == 'AppNotification') {
       return deserialize<_ip1vhxmg.AppNotification>(data['data']);
+    }
+    if (dataClassName == 'Block') {
+      return deserialize<_i4zx6p2m.Block>(data['data']);
     }
     if (dataClassName == 'Category') {
       return deserialize<_issw2w8j.Category>(data['data']);
@@ -2209,6 +2358,8 @@ class Protocol extends _is.DatabaseSerializationManager
     switch (t) {
       case _ip1vhxmg.AppNotification:
         return _ip1vhxmg.AppNotification.t;
+      case _i4zx6p2m.Block:
+        return _i4zx6p2m.Block.t;
       case _ivuncx2e.ChatMessage:
         return _ivuncx2e.ChatMessage.t;
       case _ineda879.Conversation:

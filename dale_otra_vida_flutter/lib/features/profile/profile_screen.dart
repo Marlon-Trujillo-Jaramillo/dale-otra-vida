@@ -13,6 +13,7 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/widgets.dart';
 import '../../screens/design_gallery_screen.dart';
+import '../blocks/blocked_users_screen.dart';
 import '../feedback/feedback_sheet.dart';
 import '../install/install_prompt.dart';
 import '../push/push_card.dart';
@@ -164,6 +165,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
             title: 'Danos tu opinión',
             subtitle: 'Cuéntanos qué te gustó o qué mejorarías',
             onTap: () => showFeedbackSheet(context, screen: 'perfil'),
+          ),
+          const SizedBox(height: AppSpacing.s),
+          _ProfileTile(
+            icon: Icons.block,
+            title: 'Usuarios bloqueados',
+            subtitle: 'Gestiona a quién has bloqueado',
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (context) => const BlockedUsersScreen(),
+              ),
+            ),
           ),
           if (installState() != InstallState.none) ...[
             const SizedBox(height: AppSpacing.s),

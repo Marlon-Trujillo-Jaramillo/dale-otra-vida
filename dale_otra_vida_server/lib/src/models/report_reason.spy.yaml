@@ -1,7 +1,6 @@
 enum: ReportReason
 values:
-  - spam
   - scam
-  - inappropriate
-  - unsafeFood
-  - other
+  - prohibited
+  - harassment
+  - noShow

@@ -24,6 +24,7 @@ class ProfileBody extends StatelessWidget {
     required this.onOpenListing,
     this.actions,
     this.onReport,
+    this.onBlock,
   });
 
   final PublicProfileView view;
@@ -36,6 +37,9 @@ class ProfileBody extends StatelessWidget {
 
   /// Shown as "Reportar usuario" at the bottom when set.
   final VoidCallback? onReport;
+
+  /// Shown as "Bloquear usuario" at the bottom when set.
+  final VoidCallback? onBlock;
 
   @override
   Widget build(BuildContext context) {
@@ -87,24 +91,41 @@ class ProfileBody extends StatelessWidget {
         SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
-            child: onReport == null
-                ? const SizedBox.shrink()
-                : Center(
-                    child: TextButton.icon(
-                      onPressed: onReport,
-                      icon: const Icon(
-                        Icons.flag_outlined,
+            child: Wrap(
+              alignment: WrapAlignment.center,
+              children: [
+                if (onReport != null)
+                  TextButton.icon(
+                    onPressed: onReport,
+                    icon: const Icon(
+                      Icons.flag_outlined,
+                      color: AppColors.danger,
+                      size: 18,
+                    ),
+                    label: Text(
+                      'Reportar usuario',
+                      style: AppTypography.bodyStrong.copyWith(
                         color: AppColors.danger,
-                        size: 18,
-                      ),
-                      label: Text(
-                        'Reportar usuario',
-                        style: AppTypography.bodyStrong.copyWith(
-                          color: AppColors.danger,
-                        ),
                       ),
                     ),
                   ),
+                if (onBlock != null)
+                  TextButton.icon(
+                    onPressed: onBlock,
+                    icon: const Icon(
+                      Icons.block,
+                      color: AppColors.danger,
+                      size: 18,
+                    ),
+                    label: Text(
+                      'Bloquear usuario',
+                      style: AppTypography.bodyStrong.copyWith(
+                        color: AppColors.danger,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
       ],

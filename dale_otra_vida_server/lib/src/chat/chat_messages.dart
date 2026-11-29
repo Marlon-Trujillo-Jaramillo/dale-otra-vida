@@ -62,10 +62,7 @@ Future<void> publishChatMessage(
   ChatMessage message,
 ) async {
   try {
-    await session.messages.postMessage(
-      chatChannel(conversation.id!),
-      message,
-    );
+    await session.messages.postMessage(chatChannel(conversation.id!), message);
     await session.messages.postMessage(
       inboxChannel(conversation.ownerId),
       message,
@@ -112,7 +109,10 @@ Future<int> unreadTotalFor(Session session, int profileId) async {
     'JOIN conversation c ON c.id = m."conversationId" '
     'WHERE (c."ownerId" = @me OR c."requesterId" = @me) '
     'AND m."senderId" IS NOT NULL AND m."senderId" <> @me '
-    'AND m."readAt" IS NULL',
+    'AND m."readAt" IS NULL '
+    'AND NOT EXISTS (SELECT 1 FROM block b '
+    'WHERE (b."blockerId" = c."ownerId" AND b."blockedId" = c."requesterId") '
+    'OR (b."blockerId" = c."requesterId" AND b."blockedId" = c."ownerId"))',
     parameters: QueryParametersNamed({'me': profileId}),
   );
   return rows.first[0] as int;

@@ -7,3 +7,8 @@ fields:
   reason: ReportReason
   details: String?
   createdAt: DateTime, default=now
+indexes:
+  report_listing_idx:
+    fields: listingId
+  report_reporter_idx:
+    fields: reporterId
