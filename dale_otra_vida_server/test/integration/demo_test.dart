@@ -193,7 +193,7 @@ void main() {
 
           final fixed = await Listing.db.findById(session, old.id!);
           expect(fixed!.title, 'Licuadora de vaso grande');
-          expect(fixed.photoUrls, ['demo/fotos/licuadora.jpg']);
+          expect(fixed.photoUrls, ['demo/v3/licuadora.jpg']);
         },
       );
 
