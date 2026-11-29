@@ -146,4 +146,78 @@ void main() {
       controller.dispose();
     });
   });
+
+  group('HomeController location', () {
+    test(
+      'loads the feed without waiting for the location permission',
+      () async {
+        final calls = <double?>[];
+        Future<List<ListingView>> fetch({
+          ListingType? type,
+          Category? category,
+          String? query,
+          double? latitude,
+          double? longitude,
+          bool? nearest,
+          required int limit,
+          required int offset,
+        }) async {
+          calls.add(latitude);
+          return [fakeView(1), fakeView(2)];
+        }
+
+        // The browser prompt is never answered: the location never arrives.
+        final never = Completer<({double lat, double lng})?>();
+        final controller = HomeController(
+          profile: fakeProfile(),
+          fetchFeed: fetch,
+          locate: () => never.future,
+        );
+
+        unawaited(controller.init());
+        await Future<void>.delayed(Duration.zero);
+        await Future<void>.delayed(Duration.zero);
+
+        expect(controller.listings, hasLength(2));
+        expect(controller.loading, isFalse);
+        expect(calls, [null]);
+        controller.dispose();
+      },
+    );
+
+    test('reloads with the location once it arrives', () async {
+      final calls = <double?>[];
+      Future<List<ListingView>> fetch({
+        ListingType? type,
+        Category? category,
+        String? query,
+        double? latitude,
+        double? longitude,
+        bool? nearest,
+        required int limit,
+        required int offset,
+      }) async {
+        calls.add(latitude);
+        return [fakeView(1)];
+      }
+
+      final located = Completer<({double lat, double lng})?>();
+      final controller = HomeController(
+        profile: fakeProfile(),
+        fetchFeed: fetch,
+        locate: () => located.future,
+      );
+
+      final done = controller.init();
+      await Future<void>.delayed(Duration.zero);
+      expect(calls, [null]);
+
+      located.complete((lat: 6.24, lng: -75.58));
+      await done;
+
+      expect(calls, [null, 6.24]);
+      expect(controller.location?.lat, 6.24);
+      controller.dispose();
+    });
+  });
 }
