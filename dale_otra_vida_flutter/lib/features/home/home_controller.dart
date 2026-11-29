@@ -59,11 +59,27 @@ class HomeController extends ChangeNotifier {
   /// primero y, con el aviso de permiso sin responder, el feed nunca cargaba.
   Future<void> init() async {
     final first = _load(refresh: true);
-    final approx = await _locate().timeout(locationWait, onTimeout: () => null);
+    final approx = await _locateWithDeadline();
     await first;
     if (_disposed || approx == null) return;
     location = approx;
     await _load(refresh: true);
+  }
+
+  Timer? _locationDeadline;
+
+  /// La ubicación, o `null` si no llega antes de [locationWait]. El
+  /// temporizador se cancela en [dispose] para no dejarlo vivo.
+  Future<({double lat, double lng})?> _locateWithDeadline() {
+    final result = Completer<({double lat, double lng})?>();
+    void finish(({double lat, double lng})? value) {
+      _locationDeadline?.cancel();
+      if (!result.isCompleted) result.complete(value);
+    }
+
+    _locationDeadline = Timer(locationWait, () => finish(null));
+    _locate().then(finish, onError: (Object _) => finish(null));
+    return result.future;
   }
 
   Future<void> refresh() => _load(refresh: true);
@@ -103,6 +119,7 @@ class HomeController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _locationDeadline?.cancel();
     super.dispose();
   }
 
