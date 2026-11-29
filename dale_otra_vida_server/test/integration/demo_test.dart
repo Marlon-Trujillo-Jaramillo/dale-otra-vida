@@ -155,6 +155,48 @@ void main() {
         expect(neighbors.length, greaterThan(1));
       });
 
+      test('every demo listing has its illustration in storage', () async {
+        final session = sessionBuilder.build();
+        final listings = await Listing.db.find(
+          session,
+          where: (t) => t.isDemo.equals(true),
+        );
+        for (final l in listings) {
+          expect(l.photoUrls, hasLength(1), reason: l.title);
+          expect(
+            await session.storage.fileExists(
+              storageId: 'public',
+              path: l.photoUrls.single,
+            ),
+            isTrue,
+            reason: l.photoUrls.single,
+          );
+        }
+      });
+
+      test(
+        'renames listings seeded with old titles and gives them a photo',
+        () async {
+          final session = sessionBuilder.build();
+          final old = await Listing.db.findFirstRow(
+            session,
+            where: (t) =>
+                t.isDemo.equals(true) &
+                t.title.equals('Licuadora de vaso grande'),
+          );
+          await Listing.db.updateRow(
+            session,
+            old!.copyWith(title: 'Licuadora Oster', photoUrls: []),
+          );
+
+          await endpoints.demo.signIn(sessionBuilder);
+
+          final fixed = await Listing.db.findById(session, old.id!);
+          expect(fixed!.title, 'Licuadora de vaso grande');
+          expect(fixed.photoUrls, ['demo/fotos/licuadora.jpg']);
+        },
+      );
+
       test('the demo can read its profile, map and stats', () async {
         final area = await endpoints.listing.inArea(
           demo,
