@@ -19,10 +19,12 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/app_primary_button.dart';
+import '../../core/widgets/app_secondary_button.dart';
 import '../../core/widgets/app_text_field.dart';
 import '../map/zone_map.dart';
 import '../map/zone_picker_screen.dart';
 import 'listing_draft.dart';
+import 'publish_assistant.dart';
 
 class PublishScreen extends StatefulWidget {
   const PublishScreen({
@@ -56,6 +58,7 @@ class _PublishScreenState extends State<PublishScreen> {
   final _conditionsController = TextEditingController();
   final _neighborhoodController = TextEditingController();
   final _meetingPointController = TextEditingController();
+  final _asistenteController = TextEditingController();
 
   final List<_PhotoUpload> _photos = [];
   bool _gettingLocation = false;
@@ -121,6 +124,7 @@ class _PublishScreenState extends State<PublishScreen> {
     _conditionsController.dispose();
     _neighborhoodController.dispose();
     _meetingPointController.dispose();
+    _asistenteController.dispose();
     super.dispose();
   }
 
@@ -477,6 +481,8 @@ class _PublishScreenState extends State<PublishScreen> {
                       if (_isEditing)
                         _buildEditingNote()
                       else ...[
+                        _buildAssistantCard(),
+                        const SizedBox(height: AppSpacing.xl),
                         _buildPhotosSection(),
                         const SizedBox(height: AppSpacing.xl),
                         _buildTypeSection(),
@@ -493,6 +499,7 @@ class _PublishScreenState extends State<PublishScreen> {
                       ),
                       const SizedBox(height: AppSpacing.l),
                       _buildDescriptionField(),
+                      _buildPrivacyWarning(),
                       const SizedBox(height: AppSpacing.xl),
                       _buildConditionSection(),
                       const SizedBox(height: AppSpacing.xl),
@@ -671,6 +678,142 @@ class _PublishScreenState extends State<PublishScreen> {
           }).toList(),
         ),
       ],
+    );
+  }
+
+  /// Llena el formulario a partir de una frase. Corre en el teléfono (reglas,
+  /// sin internet); la persona revisa todo antes de publicar.
+  void _applyAssistant() {
+    final s = PublishAssistant.sugerir(_asistenteController.text);
+    FocusScope.of(context).unfocus();
+    if (s.vacia) return;
+    if (s.type != null && s.type != _draft.type) {
+      _priceController.text = '';
+      _wantedController.text = '';
+      _depositController.text = '';
+      _lateFeeController.text = '';
+      _conditionsController.text = '';
+    }
+    setState(() {
+      _draft = _draft.copyWith(
+        type: s.type ?? _draft.type,
+        category: s.category ?? _draft.category,
+        condition: s.condition ?? _draft.condition,
+        price: s.type != null && s.type != _draft.type ? null : _draft.price,
+        returnDate: s.type != null && s.type != _draft.type
+            ? null
+            : _draft.returnDate,
+      );
+    });
+    if (s.title.isNotEmpty) _titleController.text = s.title;
+    if (_descriptionController.text.trim().isEmpty) {
+      _descriptionController.text = s.description;
+    }
+    if (s.price != null) {
+      _priceController.text = CopInputFormatter.format(s.price!);
+    }
+    final faltan = [
+      if (s.type == null) 'qué quieres hacer',
+      if (s.category == null) 'la categoría',
+      if (s.condition == null) 'el estado',
+    ];
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          faltan.isEmpty
+              ? 'Listo. Revisa lo que llené y agrega fotos.'
+              : 'Llené lo que pude. Falta elegir ${faltan.join(', ')}.',
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAssistantCard() {
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.l),
+      decoration: BoxDecoration(
+        color: AppColors.categoryCircle,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.auto_awesome, color: AppColors.primary),
+              const SizedBox(width: AppSpacing.s),
+              Expanded(
+                child: Text(
+                  'Cuéntalo con tus palabras',
+                  style: AppTypography.bodyStrong,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            'Lleno el formulario por ti. Se hace en tu teléfono: no se envía '
+            'a nadie.',
+            style: AppTypography.caption,
+          ),
+          const SizedBox(height: AppSpacing.m),
+          TextField(
+            controller: _asistenteController,
+            minLines: 1,
+            maxLines: 3,
+            maxLength: 300,
+            textCapitalization: TextCapitalization.sentences,
+            textInputAction: TextInputAction.done,
+            onSubmitted: (_) => _applyAssistant(),
+            decoration: const InputDecoration(
+              hintText: 'Ej: licuadora Oster casi nueva, la regalo',
+              counterText: '',
+            ),
+          ),
+          const SizedBox(height: AppSpacing.m),
+          ListenableBuilder(
+            listenable: _asistenteController,
+            builder: (_, _) => AppSecondaryButton(
+              label: 'Llenar por mí',
+              onPressed: _asistenteController.text.trim().isEmpty
+                  ? null
+                  : _applyAssistant,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Teléfonos, correos o direcciones en lo público: se acuerdan por el chat.
+  Widget _buildPrivacyWarning() {
+    final avisos = PublishAssistant.datosPersonales(
+      '${_draft.title}\n${_draft.description}',
+    );
+    if (avisos.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.s),
+      child: Semantics(
+        liveRegion: true,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Icon(
+              Icons.privacy_tip_outlined,
+              size: 20,
+              color: AppColors.danger,
+            ),
+            const SizedBox(width: AppSpacing.s),
+            Expanded(
+              child: Text(
+                'Parece que escribiste ${avisos.join(' y ')}. Por tu '
+                'seguridad, no lo publiques: acuerden por el chat de la app.',
+                style: AppTypography.caption.copyWith(color: AppColors.danger),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
