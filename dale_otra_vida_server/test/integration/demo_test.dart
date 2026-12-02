@@ -5,6 +5,7 @@ import 'package:serverpod/serverpod.dart';
 import 'package:serverpod_auth_idp_server/core.dart';
 import 'package:test/test.dart';
 
+import 'package:dale_otra_vida_server/src/demo/demo_endpoint.dart';
 import 'package:dale_otra_vida_server/src/generated/protocol.dart';
 import 'test_tools/serverpod_test_tools.dart';
 
@@ -99,6 +100,18 @@ void main() {
         expect(auth.refreshToken, isNotEmpty);
         expect(demoProfile.isDemo, isTrue);
         expect(demoProfile.displayName, isNotEmpty);
+      });
+
+      test('caps demo sign-ins per minute for everyone together', () async {
+        resetDemoSignInLimit();
+        for (var i = 0; i < demoSignInsPerMinute; i++) {
+          await endpoints.demo.signIn(sessionBuilder);
+        }
+        await expectLater(
+          endpoints.demo.signIn(sessionBuilder),
+          throwsA(isA<NotAllowedException>()),
+        );
+        resetDemoSignInLimit();
       });
 
       test('is idempotent', () async {
