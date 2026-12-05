@@ -17,9 +17,9 @@ jobs:
       SERVERPOD_PASSWORD_identityAdmins: 'admin@test.dov'
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
           flutter-version: '3.44.4'
 
@@ -28,7 +28,7 @@ jobs:
       # The binaries are downloaded once and cached here between runs. The
       # bundle changes with the Serverpod version, so the version is in the key.
       - name: Cache embedded PostgreSQL binaries
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: ~/.cache/serverpod/pg-binaries
           key: serverpod-pg-binaries-${{runner.os}}-${{env.VERSION}}
@@ -59,9 +59,9 @@ jobs:
       # in Colombia's time zone (UTC-5). Runners default to UTC.
       TZ: America/Bogota
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
           flutter-version: '3.44.4'
 
