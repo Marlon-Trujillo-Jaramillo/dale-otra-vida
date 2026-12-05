@@ -250,6 +250,11 @@ void main() {
           requesterProfile.id!,
         );
         expect(requesterNow!.ratingAvg, 3);
+        // Another member's profile: no location, no internal auth id and no
+        // record of the data-policy acceptance.
+        expect(requesterNow.latitude, isNull);
+        expect(requesterNow.authUserId, isNot(requesterProfile.authUserId));
+        expect(requesterNow.privacyAcceptedAt, isNull);
 
         final reviewNotifications = await endpoints.notification.list(
           owner,

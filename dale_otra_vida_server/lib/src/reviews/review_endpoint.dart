@@ -1,5 +1,6 @@
 import 'package:serverpod/serverpod.dart';
 
+import '../common/public_profile.dart';
 import '../common/completion.dart';
 import '../common/current_profile.dart';
 import '../demo/demo_guard.dart';
@@ -182,8 +183,7 @@ class ReviewEndpoint extends Endpoint {
       where: (t) => t.id.inSet(targets.values.toSet()),
     );
     final memberById = {
-      for (final member in members)
-        member.id!: member.copyWith(latitude: null, longitude: null),
+      for (final member in members) member.id!: member.publicView,
     };
 
     final pending = [
@@ -265,8 +265,7 @@ Future<List<ReviewView>> reviewViews(
     where: (t) => t.id.inSet(reviews.map((r) => r.reviewerId).toSet()),
   );
   final reviewerById = {
-    for (final reviewer in reviewers)
-      reviewer.id!: reviewer.copyWith(latitude: null, longitude: null),
+    for (final reviewer in reviewers) reviewer.id!: reviewer.publicView,
   };
 
   return [

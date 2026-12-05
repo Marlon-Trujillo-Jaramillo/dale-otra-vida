@@ -75,6 +75,7 @@ void main() {
         endpoints.listing.feed(demo, limit: 50, offset: 0);
 
     setUp(() async {
+      resetDemoSignInLimit();
       final auth = await endpoints.demo.signIn(sessionBuilder);
       demo = asUser(auth.authUserId);
       demoProfile = (await endpoints.profile.me(demo))!;
@@ -90,6 +91,27 @@ void main() {
         latitude: 6.25,
         longitude: -75.56,
       );
+    });
+
+    test('read marks from the demo are dropped silently', () async {
+      final unread = await AppNotification.db.insertRow(
+        sessionBuilder.build(),
+        AppNotification(
+          userId: demoProfile.id!,
+          kind: NotificationKind.newMessage,
+          title: 'Hola',
+          body: 'Mensaje de prueba',
+        ),
+      );
+
+      await endpoints.notification.markAllRead(demo);
+      await endpoints.notification.markRead(demo, unread.id!);
+
+      final after = await AppNotification.db.findById(
+        sessionBuilder.build(),
+        unread.id!,
+      );
+      expect(after!.readAt, isNull);
     });
 
     group('demo.signIn', () {

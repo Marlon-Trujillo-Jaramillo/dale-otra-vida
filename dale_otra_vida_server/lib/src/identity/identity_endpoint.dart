@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:serverpod/serverpod.dart';
 import 'package:serverpod_auth_idp_server/core.dart';
 
+import '../common/public_profile.dart';
 import '../common/current_profile.dart';
 import '../common/uuid.dart';
 import '../demo/demo_guard.dart';
@@ -169,8 +170,7 @@ class IdentityEndpoint extends Endpoint {
       where: (t) => t.id.inSet(rows.map((r) => r.profileId).toSet()),
     );
     final byId = {
-      for (final member in members)
-        member.id!: member.copyWith(latitude: null, longitude: null),
+      for (final member in members) member.id!: member.publicView,
     };
     return [
       for (final row in rows)

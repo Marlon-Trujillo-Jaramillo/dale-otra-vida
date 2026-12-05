@@ -1,6 +1,7 @@
 import 'package:serverpod/serverpod.dart';
 import 'package:serverpod_auth_idp_server/core.dart';
 
+import '../common/public_profile.dart';
 import '../blocks/blocks.dart';
 import '../common/geo.dart';
 import '../common/current_profile.dart';
@@ -196,7 +197,7 @@ class ProfileEndpoint extends Endpoint {
     final profile = await MemberProfile.db.findById(session, profileId);
     // The demo and the real members do not see each other.
     if (profile == null || profile.isDemo != caller.isDemo) return null;
-    return profile.copyWith(latitude: null, longitude: null);
+    return profile.publicView;
   }
 
   /// Profile screen data for any member: stats, open listings, delivery
@@ -218,7 +219,7 @@ class ProfileEndpoint extends Endpoint {
         isMe || !await isBlockedBetween(session, caller.id!, profileId);
     if (!canSeeListings) {
       return PublicProfileView(
-        profile: profile.copyWith(latitude: null, longitude: null),
+        profile: profile.publicView,
         isMe: false,
         listings: [],
         history: [],
@@ -248,7 +249,7 @@ class ProfileEndpoint extends Endpoint {
     final views = await toViews(session, [...listings, ...delivered], caller);
 
     return PublicProfileView(
-      profile: profile.copyWith(latitude: null, longitude: null),
+      profile: profile.publicView,
       isMe: isMe,
       listings: views.take(listings.length).toList(),
       history: views.skip(listings.length).toList(),
