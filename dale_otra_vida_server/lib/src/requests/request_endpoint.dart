@@ -1,5 +1,6 @@
 import 'package:serverpod/serverpod.dart';
 
+import '../common/public_profile.dart';
 import '../blocks/blocks.dart';
 import '../chat/chat_messages.dart';
 import '../common/current_profile.dart';
@@ -231,8 +232,7 @@ class RequestEndpoint extends Endpoint {
             where: (t) => t.id.inSet(requesterIds),
           );
     final requesterById = {
-      for (final requester in requesters)
-        requester.id!: requester.copyWith(latitude: null, longitude: null),
+      for (final requester in requesters) requester.id!: requester.publicView,
     };
 
     final conversations = await Conversation.db.find(

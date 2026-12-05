@@ -1,5 +1,6 @@
 import 'package:serverpod/serverpod.dart';
 
+import '../common/public_profile.dart';
 import '../blocks/blocks.dart';
 import '../common/completion.dart';
 import '../common/current_profile.dart';
@@ -195,6 +196,9 @@ class ChatEndpoint extends Endpoint {
   /// notifications for this conversation, as read.
   Future<void> markRead(Session session, int conversationId) async {
     final profile = await currentProfile(session);
+    // The demo is read-only: read marks and typing are dropped, without an error
+    // (opening a chat or the notifications must not show "crea tu cuenta").
+    if (profile.isDemo) return;
     await _participantConversation(session, conversationId, profile);
 
     final now = DateTime.now().toUtc();
@@ -237,6 +241,9 @@ class ChatEndpoint extends Endpoint {
   /// most every few seconds while the member types; nothing is stored.
   Future<void> typing(Session session, int conversationId) async {
     final profile = await currentProfile(session);
+    // The demo is read-only: read marks and typing are dropped, without an error
+    // (opening a chat or the notifications must not show "crea tu cuenta").
+    if (profile.isDemo) return;
     await _participantConversation(session, conversationId, profile);
     await session.messages.postMessage(
       _typingChannel(conversationId),
@@ -347,8 +354,7 @@ class ChatEndpoint extends Endpoint {
       where: (t) => t.id.inSet(otherIds),
     );
     final otherById = {
-      for (final other in others)
-        other.id!: other.copyWith(latitude: null, longitude: null),
+      for (final other in others) other.id!: other.publicView,
     };
 
     final unreadByConversationId = await unreadCounts(

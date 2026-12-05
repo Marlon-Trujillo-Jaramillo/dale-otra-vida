@@ -1,5 +1,6 @@
 import 'package:serverpod/serverpod.dart';
 
+import '../common/public_profile.dart';
 import '../common/current_profile.dart';
 import '../demo/demo_guard.dart';
 import '../generated/protocol.dart';
@@ -59,8 +60,7 @@ class BlockEndpoint extends Endpoint {
     final byId = {for (final m in members) m.id!: m};
     return [
       for (final b in blocks)
-        if (byId[b.blockedId] case final m?)
-          m.copyWith(latitude: null, longitude: null),
+        if (byId[b.blockedId] case final m?) m.publicView,
     ];
   }
 }

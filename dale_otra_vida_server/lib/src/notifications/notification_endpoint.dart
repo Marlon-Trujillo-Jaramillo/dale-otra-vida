@@ -49,6 +49,9 @@ class NotificationEndpoint extends Endpoint {
   /// Notifications owned by other members are silently ignored.
   Future<void> markRead(Session session, int id) async {
     final profile = await currentProfile(session);
+    // The demo is read-only: read marks and typing are dropped, without an error
+    // (opening a chat or the notifications must not show "crea tu cuenta").
+    if (profile.isDemo) return;
 
     final notification = await AppNotification.db.findFirstRow(
       session,
@@ -65,6 +68,9 @@ class NotificationEndpoint extends Endpoint {
   /// Marks every unread notification of the caller as read.
   Future<void> markAllRead(Session session) async {
     final profile = await currentProfile(session);
+    // The demo is read-only: read marks and typing are dropped, without an error
+    // (opening a chat or the notifications must not show "crea tu cuenta").
+    if (profile.isDemo) return;
 
     await AppNotification.db.updateWhere(
       session,

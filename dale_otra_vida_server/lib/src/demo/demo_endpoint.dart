@@ -1,6 +1,7 @@
 import 'package:serverpod/serverpod.dart';
 import 'package:serverpod_auth_idp_server/core.dart';
 
+import '../common/sliding_limit.dart';
 import '../generated/protocol.dart';
 import 'demo_seed.dart';
 
@@ -9,24 +10,13 @@ import 'demo_seed.dart';
 /// loop fills that table. Real demo traffic is a few people a minute.
 const demoSignInsPerMinute = 20;
 
-final _recentSignIns = <DateTime>[];
+final _signIns = SlidingLimit(
+  max: demoSignInsPerMinute,
+  window: const Duration(minutes: 1),
+);
 
 /// For tests only.
-void resetDemoSignInLimit() => _recentSignIns.clear();
-
-/// In memory, per server process: enough against a loop from one script.
-void _countSignIn() {
-  final now = DateTime.now();
-  _recentSignIns.removeWhere(
-    (t) => now.difference(t) >= const Duration(minutes: 1),
-  );
-  if (_recentSignIns.length >= demoSignInsPerMinute) {
-    throw NotAllowedException(
-      message: 'La demo está muy concurrida. Intenta de nuevo en un minuto.',
-    );
-  }
-  _recentSignIns.add(now);
-}
+void resetDemoSignInLimit() => _signIns.reset();
 
 /// Read-only demo account to try the app without registering.
 class DemoEndpoint extends Endpoint {
@@ -36,7 +26,11 @@ class DemoEndpoint extends Endpoint {
   /// rejects its writes (see `requireNotDemo`). Capped at
   /// [demoSignInsPerMinute].
   Future<AuthSuccess> signIn(Session session) async {
-    _countSignIn();
+    if (!_signIns.tryHit('all')) {
+      throw NotAllowedException(
+        message: 'La demo está muy concurrida. Intenta de nuevo en un minuto.',
+      );
+    }
     final demo = await ensureDemoWorld(session);
     return AuthServices.instance.tokenManager.issueToken(
       session,

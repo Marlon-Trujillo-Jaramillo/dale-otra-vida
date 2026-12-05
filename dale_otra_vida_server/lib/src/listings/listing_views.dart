@@ -1,5 +1,6 @@
 import 'package:serverpod/serverpod.dart';
 
+import '../common/public_profile.dart';
 import '../common/geo.dart';
 import '../generated/protocol.dart';
 
@@ -40,8 +41,7 @@ Future<List<ListingView>> toViews(
           where: (t) => t.id.inSet(ownerIds),
         );
   final ownerById = {
-    for (final owner in owners)
-      owner.id!: owner.copyWith(latitude: null, longitude: null),
+    for (final owner in owners) owner.id!: owner.publicView,
   };
 
   // The caller's request on each listing, whatever its status.
