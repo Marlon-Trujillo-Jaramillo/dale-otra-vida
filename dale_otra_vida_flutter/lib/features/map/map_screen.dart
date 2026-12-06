@@ -229,8 +229,8 @@ class _MapScreenState extends State<MapScreen> {
                   ),
               ],
             ),
-            const SimpleAttributionWidget(
-              source: Text(osmAttribution),
+            SimpleAttributionLayer.singleLink(
+              text: osmAttribution,
               backgroundColor: Color(0xCCFBF9F5),
             ),
           ],
