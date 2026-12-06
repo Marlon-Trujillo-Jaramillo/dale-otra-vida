@@ -38,12 +38,12 @@ flowchart LR
         I[iPhone<br/>web instalada]
     end
 
-    subgraph SC[Serverpod Cloud]
-        WEB[Servidor web<br/>dale-otra-vida.serverpod.space]
-        API[Servidor API<br/>dale-otra-vida.api.serverpod.space]
-        DB[(PostgreSQL)]
-        ST[(Almacenamiento<br/>de fotos)]
-        MAIL[Servicio de correo]
+    subgraph SC[Render + Neon + Brevo]
+        WEB[Sitio estático<br/>dale-otra-vida.onrender.com]
+        API[Servidor API<br/>dale-otra-vida-api.onrender.com]
+        DB[(PostgreSQL en Neon)]
+        ST[(Fotos<br/>en la base de datos)]
+        MAIL[Correo Brevo]
     end
 
     G[Google OAuth]
@@ -87,7 +87,7 @@ flowchart LR
 | Ubicación | `geolocator` | 14 |
 | Notificaciones push | Firebase Cloud Messaging (`firebase_messaging`) | 17 (sin activar, ver §13) |
 | Tipografías | Fraunces (títulos) + Nunito Sans (texto), incluidas en la app | — |
-| Alojamiento | Serverpod Cloud | CLI `scloud` 1.2 |
+| Alojamiento | Render (API y web) + Neon (PostgreSQL) | `render.yaml` |
 
 **¿Por qué Dart en las dos partes?** Con el mismo lenguaje arriba y abajo, Serverpod puede **generar el cliente automáticamente**. Una clase como `Listing` existe igual en el servidor y en la app, y llamar al servidor es como llamar a una función local.
 
@@ -108,7 +108,6 @@ dale_otra_vida/
 │   ├── config/                  configuración por entorno + passwords.yaml (no va a git)
 │   ├── test/integration/        pruebas con base de datos real
 │   ├── tool/                    scripts de desarrollo (dev_start.sh, phone_run.sh)
-│   └── scloud.yaml              configuración de Serverpod Cloud
 │
 ├── dale_otra_vida_client/     ← Cliente GENERADO por Serverpod (no se edita)
 │
@@ -329,7 +328,7 @@ Serverpod genera `dale_otra_vida_client` y la app lo usa así:
 
 ```dart
 // lib/client.dart
-client = Client(serverUrl)                       // https://dale-otra-vida.api.serverpod.space/
+client = Client(serverUrl)                       // https://dale-otra-vida-api.onrender.com/
   ..connectivityMonitor = FlutterConnectivityMonitor()
   ..authSessionManager = FlutterAuthSessionManager();
 
@@ -397,51 +396,42 @@ sequenceDiagram
 
 ## 7. Alojamiento y despliegue
 
-### 7.1 Serverpod Cloud
+### 7.1 Render + Neon (gratis)
 
-| Recurso | Dirección |
-|---|---|
-| **App web (la que se comparte)** | https://dale-otra-vida.serverpod.space |
-| API | https://dale-otra-vida.api.serverpod.space |
-| Insights (monitoreo de Serverpod) | https://dale-otra-vida.insights.serverpod.space |
+Desde el 2026-12-05. La prueba de Serverpod Cloud terminó y el proyecto quedó suspendido. Se empezó con la base de datos vacía (ver `docs/tasks/migracion-neon-render.md`).
 
-Serverpod Cloud administra el **servidor**, la **base de datos PostgreSQL**, el **almacenamiento de fotos**, el **correo**, los **certificados HTTPS** y las **contraseñas internas**. El proyecto se llama `dale-otra-vida`.
+| Recurso | Dónde | Dirección |
+|---|---|---|
+| **App web (la que se comparte)** | Render, sitio estático gratis (CDN, no se duerme) | https://dale-otra-vida.onrender.com |
+| API | Render, servicio web gratis con Docker (Virginia; se duerme tras 15 min sin uso) | https://dale-otra-vida-api.onrender.com |
+| Base de datos y fotos | Neon gratis (PostgreSQL, AWS us-east-1, 0,5 GB) | — |
+| Correo de códigos | Brevo, API HTTP (300 correos/día gratis) | — |
+
+No hay Insights: Render expone un solo puerto.
 
 ### 7.2 Cómo se publica una versión
 
-```
-scloud deploy
-```
+Con cada push a `main`, Render lee `render.yaml` (Blueprint) y publica las dos partes:
 
-```mermaid
-flowchart LR
-    A[scloud deploy] --> B[serverpod generate<br/>regenera el código]
-    B --> C[serverpod run flutter_build<br/>compila la web con la URL de la nube]
-    C --> D[Empaqueta y sube<br/>servidor + web/app]
-    D --> E[Serverpod Cloud<br/>construye la imagen]
-    E --> F[Rollout:<br/>reemplaza la versión anterior]
-    F --> G[Al arrancar aplica<br/>las migraciones pendientes]
-```
-
-- Los pasos previos están en `scloud.yaml` (`pre_deploy`).
-- La web se compila con `--dart-define=SERVER_URL=https://dale-otra-vida.api.serverpod.space/` (script `flutter_build` en `dale_otra_vida_server/pubspec.yaml`) y se copia a `web/app`, que sirve el propio servidor.
-- **No se suben:** `config/passwords.yaml`, `config/google_client_secret.json` ni los archivos de configuración por entorno (ver `.scloudignore`). Serverpod Cloud maneja su propia configuración.
-- Una publicación tarda entre 4 y 5 minutos.
+- **API:** construye `dale_otra_vida_server/Dockerfile` y arranca con `--apply-migrations`, así que la base recibe las migraciones pendientes al iniciar.
+- **Web:** clona Flutter 3.44.6 y compila `flutter build web --dart-define=SERVER_URL=https://dale-otra-vida-api.onrender.com/`. Una regla reescribe toda ruta a `/index.html`.
+- La configuración de producción está en `config/production.yaml`. Todo lo demás llega por variables `SERVERPOD_*` de Render, que tienen prioridad sobre el archivo.
 
 ### 7.3 Secretos en la nube
 
-Se cargan con `scloud password set <nombre> …` y el servidor los lee con `getPassword`:
+Se cargan en el panel de Render como variables de entorno. Serverpod lee `SERVERPOD_PASSWORD_<nombre>` con `getPassword('<nombre>')`:
 
-| Secreto | Origen | Uso |
+| Variable | Origen | Uso |
 |---|---|---|
-| `database`, `serviceSecret`, peppers de autenticación, clave JWT, clave de correo | **Automáticos** (los genera la plataforma) | Base de datos, Insights, autenticación, correo |
-| `googleClientSecret` | Cargado a mano (JSON del cliente web de Google) | Inicio con Google |
-| `firebaseServiceAccount` | Cargado a mano (pendiente) | Enviar notificaciones push |
-| `identityAdmins` | Cargado a mano: correos separados por comas | Quién puede revisar verificaciones de identidad |
+| `SERVERPOD_DATABASE_HOST/NAME/USER/PASSWORD` | Cadena de conexión de Neon (endpoint directo) | Base de datos |
+| `SERVERPOD_SERVICE_SECRET`, `SERVERPOD_PASSWORD_emailSecretHashPepper`, `…jwtRefreshTokenHashPepper`, `…jwtHmacSha512PrivateKey` | Los genera Render (`generateValue`). **No cambiarlos**: invalidan contraseñas y sesiones | Autenticación |
+| `SERVERPOD_PASSWORD_googleClientSecret` | A mano (JSON del cliente web de Google) | Inicio con Google |
+| `SERVERPOD_PASSWORD_identityAdmins` | A mano: correos separados por comas | Quién revisa verificaciones de identidad |
+| `SERVERPOD_PASSWORD_brevoApiKey`, `SERVERPOD_PASSWORD_brevoSender` | A mano (llave de API y remitente verificado en Brevo) | Correo de códigos |
 
 ### 7.4 App de Android
 
-Se compila con `flutter build apk --release --dart-define=SERVER_URL=https://dale-otra-vida.api.serverpod.space/` y se instala directamente con el APK. Todavía no está en Google Play. Su identificador es `co.daleotravida.app`.
+Se compila con `flutter build apk --release --dart-define=SERVER_URL=https://dale-otra-vida-api.onrender.com/` y se instala directamente con el APK. Todavía no está en Google Play. Su identificador es `co.daleotravida.app`.
 
 ---
 
@@ -449,7 +439,9 @@ Se compila con `flutter build apk --release --dart-define=SERVER_URL=https://dal
 
 | Servicio | Para qué | Costo |
 |---|---|---|
-| **Serverpod Cloud** | Servidor, base de datos, fotos, correo, HTTPS | Prueba gratis de 1 mes; después es de pago |
+| **Render** | API (Docker) y app web (sitio estático), HTTPS | Gratis |
+| **Neon** | PostgreSQL con los datos y las fotos | Gratis (0,5 GB) |
+| **Brevo** | Correo con los códigos de verificación | Gratis (300/día) |
 | **Google OAuth** (Google Cloud) | Inicio de sesión con Google. Clientes OAuth: web ("Servidor Serverpod"), Android e iOS | Gratis |
 | **OpenStreetMap** | Teselas del mapa (`tile.openstreetmap.org`), con la atribución visible | Gratis (uso moderado) |
 | **gstatic.com** (Google) | El motor gráfico de Flutter Web (CanvasKit) y Firebase JS | Gratis |
@@ -489,8 +481,8 @@ Se compila con `flutter build apk --release --dart-define=SERVER_URL=https://dal
 | Base de datos | ORM con parámetros. Las pocas consultas SQL directas también usan parámetros, así que no hay inyección |
 | Fotos | Solo en la carpeta del propio usuario, con extensión y nombre validados, máximo 5 MB y sin sobrescribir |
 | Spam | Límites por minuto o por día en mensajes, publicaciones, solicitudes, opiniones y reportes |
-| Secretos | Fuera del repositorio (`.gitignore`) y fuera de la subida a la nube (`.scloudignore`). En la nube se guardan como passwords cifrados |
-| Transporte | Todo por HTTPS / WSS (certificados de Serverpod Cloud) |
+| Secretos | Fuera del repositorio (`.gitignore`) y en la nube se guardan como variables de entorno de Render |
+| Transporte | Todo por HTTPS / WSS (certificados de Render) |
 
 ---
 
@@ -595,9 +587,9 @@ sequenceDiagram
 
 **Configurar administradores:**
 ```
-scloud password set identityAdmins "tu-correo@gmail.com"
+SERVERPOD_PASSWORD_identityAdmins=tu-correo@gmail.com
 ```
-Después hay que volver a publicar (`scloud deploy --redeploy`).
+Se pone en el panel de Render (Environment) y Render reinicia el servidor solo.
 
 ---
 
@@ -650,7 +642,7 @@ Leyenda: ✅ hecho ahora · ✔️ ya estaba · ⏸ no por ahora · ➖ no aplic
 |---|---|---|
 | **Cola de trabajos** ⏸ | Responder ya y hacer lo lento después | La única tarea lenta sería enviar notificaciones push, que hoy están apagadas y tienen un límite de 5 s. Serverpod trae *future calls* gratis para esto; conviene usarlas cuando se active Firebase. Los recordatorios ya corren "de paso" al consultar el contador, sin cola |
 | **Varias instancias** ⏸ | Repartir el tráfico entre varios servidores | Cuesta dinero y obliga a usar Redis para que el chat en vivo funcione entre servidores. Con un servidor sobra para esta etapa |
-| **OpenTelemetry** ⏸ | Rastrear cuánto tarda cada parte de cada petición | Necesita un servicio que reciba los datos, normalmente de pago. Mientras tanto, Serverpod guarda el registro de cada llamada y su duración, y se ve en **Insights** y con `scloud log` |
+| **OpenTelemetry** ⏸ | Rastrear cuánto tarda cada parte de cada petición | Necesita un servicio que reciba los datos, normalmente de pago. Mientras tanto, los registros del servidor se ven en el panel de Render (Logs) |
 
 ### Frontend: carga y descarga
 
@@ -681,7 +673,7 @@ Se descartó geocodificar el nombre del barrio con OpenStreetMap (Nominatim): es
 
 | Pieza | Dónde | Qué hace |
 |---|---|---|
-| **Política pública** | `dale_otra_vida_flutter/web/privacidad.html`, publicada en https://dale-otra-vida.serverpod.space/privacidad.html | Explica quién es el responsable, qué datos se guardan y para qué, los datos sensibles (cédula), con quién se comparten (Serverpod Cloud, Google, OpenStreetMap), la transferencia internacional, la seguridad, cuánto tiempo se guardan, los derechos y cómo ejercerlos (correo, con plazos de 10 y 15 días hábiles), los menores y los cambios. Sirve también como enlace de privacidad en la pantalla de consentimiento de Google |
+| **Política pública** | `dale_otra_vida_flutter/web/privacidad.html`, publicada en https://dale-otra-vida.onrender.com/privacidad.html | Explica quién es el responsable, qué datos se guardan y para qué, los datos sensibles (cédula), con quién se comparten (Serverpod Cloud, Google, OpenStreetMap), la transferencia internacional, la seguridad, cuánto tiempo se guardan, los derechos y cómo ejercerlos (correo, con plazos de 10 y 15 días hábiles), los menores y los cambios. Sirve también como enlace de privacidad en la pantalla de consentimiento de Google |
 | **Contacto** | `lib/core/legal.dart` (`privacyContactEmail`) y la política | El correo para ejercer derechos. Si se cambia, hay que cambiarlo en los dos lugares |
 | **Aceptación al registrarse** | Pantalla de completar perfil (`onboarding_screen.dart`) | Casilla **sin marcar por defecto** y botón deshabilitado hasta marcarla. Al guardar se llama `profile.acceptPrivacy` |
 | **Prueba de la autorización** | `member_profile.privacyAcceptedVersion` y `privacyAcceptedAt` | La ley exige poder demostrar quién autorizó, qué y cuándo |

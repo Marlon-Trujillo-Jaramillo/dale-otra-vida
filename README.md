@@ -6,7 +6,7 @@ neighbors in Medellín, so things you no longer use get a second life.
 Built in one week as a university project (Pensamiento Creativo, Institución Universitaria
 Pascual Bravo) by a solo developer. It runs on Android, iOS and the web from a single codebase.
 
-**App in production (installable PWA):** https://dale-otra-vida.serverpod.space. Tap **"Explorar la demo"** on the sign-in screen to look around without creating an account: it opens a read-only demo account with sample listings and real CC0 photos (writes are blocked on the server).
+**App in production (installable PWA):** https://dale-otra-vida.onrender.com. Tap **"Explorar la demo"** on the sign-in screen to look around without creating an account: it opens a read-only demo account with sample listings and real CC0 photos (writes are blocked on the server).
 
 [![Tests](https://github.com/Marlon-Trujillo-Jaramillo/dale-otra-vida/actions/workflows/tests.yml/badge.svg)](https://github.com/Marlon-Trujillo-Jaramillo/dale-otra-vida/actions/workflows/tests.yml)
 [![Analyze](https://github.com/Marlon-Trujillo-Jaramillo/dale-otra-vida/actions/workflows/analyze.yml/badge.svg)](https://github.com/Marlon-Trujillo-Jaramillo/dale-otra-vida/actions/workflows/analyze.yml)
@@ -41,8 +41,9 @@ Pascual Bravo) by a solo developer. It runs on Android, iOS and the web from a s
 - **Quality gates.** 368 automated tests (145 server integration tests against a real
   PostgreSQL + 223 Flutter tests) with line coverage in every CI run, plus `dart analyze`,
   `dart format`, a gitleaks secret scan and weekly Dependabot updates.
-- **Cloud deployment.** One command (`scloud deploy`) builds and ships the server, the web app
-  and the database migrations to Serverpod Cloud. See
+- **Free cloud deployment.** A Render Blueprint (`render.yaml`) builds the server from its
+  Dockerfile and the web app as a static site on every push to `main`; the server applies the
+  database migrations on boot against a Neon PostgreSQL database. See
   [docs/arquitectura-tecnica.md](docs/arquitectura-tecnica.md) for the full technical design.
 
 ## Features

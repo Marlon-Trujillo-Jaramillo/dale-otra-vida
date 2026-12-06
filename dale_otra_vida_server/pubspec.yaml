@@ -13,7 +13,6 @@ dependencies:
   http: ^1.6.0
   serverpod: 4.1.2
   serverpod_auth_idp_server: 4.1.2
-  serverpod_cloud_storage: 4.1.2
 
 dev_dependencies:
   lints: '>=3.0.0 <7.0.0'
@@ -30,13 +29,13 @@ serverpod:
       windows: >-
         (if exist web\app rmdir /S /Q web\app)
         & cd /D ..\dale_otra_vida_flutter
-        & set ARGS=web --base-href / --dart-define=SERVER_URL=https://dale-otra-vida.api.serverpod.space/
+        & set ARGS=web --base-href / --dart-define=SERVER_URL=https://dale-otra-vida-api.onrender.com/
         && (call flutter build %ARGS% || (flutter clean && call flutter build %ARGS%))
         && xcopy /E /I /Y build\web ..\dale_otra_vida_server\web\app
       posix: |
         rm -rf ../dale_otra_vida_server/web/app
         cd ../dale_otra_vida_flutter
-        set -- web --base-href / --output ../dale_otra_vida_server/web/app --dart-define=SERVER_URL=https://dale-otra-vida.api.serverpod.space/
+        set -- web --base-href / --output ../dale_otra_vida_server/web/app --dart-define=SERVER_URL=https://dale-otra-vida-api.onrender.com/
         flutter build "$@" || { flutter clean && flutter build "$@"; }
 
   # Companion Flutter apps that `serverpod start` can launch (Ctrl+R), keyed
