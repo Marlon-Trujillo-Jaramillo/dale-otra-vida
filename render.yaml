@@ -1,0 +1,54 @@
+# Render Blueprint: free API (Docker) + free static site for the Flutter web app.
+# Secrets marked `sync: false` are entered once in the Render dashboard.
+services:
+  - type: web
+    name: dale-otra-vida-api
+    runtime: docker
+    plan: free
+    region: virginia
+    dockerfilePath: ./dale_otra_vida_server/Dockerfile
+    dockerContext: .
+    healthCheckPath: /
+    envVars:
+      - key: PORT
+        value: "8080"
+      - key: SERVERPOD_FUTURE_CALL_ENABLED
+        value: "false"
+      - key: SERVERPOD_DATABASE_HOST
+        sync: false
+      - key: SERVERPOD_DATABASE_NAME
+        sync: false
+      - key: SERVERPOD_DATABASE_USER
+        sync: false
+      - key: SERVERPOD_DATABASE_PASSWORD
+        sync: false
+      - key: SERVERPOD_SERVICE_SECRET
+        generateValue: true
+      - key: SERVERPOD_PASSWORD_emailSecretHashPepper
+        generateValue: true
+      - key: SERVERPOD_PASSWORD_jwtRefreshTokenHashPepper
+        generateValue: true
+      - key: SERVERPOD_PASSWORD_jwtHmacSha512PrivateKey
+        generateValue: true
+      - key: SERVERPOD_PASSWORD_googleClientSecret
+        sync: false
+      - key: SERVERPOD_PASSWORD_identityAdmins
+        sync: false
+      - key: SERVERPOD_PASSWORD_brevoApiKey
+        sync: false
+      - key: SERVERPOD_PASSWORD_brevoSender
+        sync: false
+
+  - type: web
+    name: dale-otra-vida
+    runtime: static
+    rootDir: dale_otra_vida_flutter
+    buildCommand: >-
+      git clone --depth 1 --branch 3.44.6 https://github.com/flutter/flutter.git "$HOME/flutter" &&
+      "$HOME/flutter/bin/flutter" build web --release --base-href /
+      --dart-define=SERVER_URL=https://dale-otra-vida-api.onrender.com/
+    staticPublishPath: build/web
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html

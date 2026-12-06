@@ -23,7 +23,7 @@ RUN dart build cli --target bin/main.dart --output build
 RUN mv build/bundle/bin/main build/bundle/bin/server
 
 # Add a fallback for the copy of possibly missing directories.
-RUN mkdir -p config web migrations
+RUN mkdir -p config web migrations assets
 
 # Final stage
 FROM alpine:latest
@@ -45,6 +45,8 @@ COPY --from=build /app/dale_otra_vida_server/build/bundle/ ./
 COPY --from=build /app/dale_otra_vida_server/config/ config/
 COPY --from=build /app/dale_otra_vida_server/web/ web/
 COPY --from=build /app/dale_otra_vida_server/migrations/ migrations/
+# Demo listing photos, stored on first use of the demo.
+COPY --from=build /app/dale_otra_vida_server/assets/ assets/
 
 # This file is required to enable the endpoint log filter in Insights.
 COPY --from=build /app/dale_otra_vida_server/lib/src/generated/protocol.yaml lib/src/generated/protocol.yaml
@@ -55,4 +57,5 @@ EXPOSE 8081
 EXPOSE 8082
 
 # Define the entrypoint command
-ENTRYPOINT ./bin/server --mode=$runmode --server-id=$serverid --logging=$logging --role=$role
+# Applies pending migrations on boot (a fresh database gets the whole schema).
+ENTRYPOINT ./bin/server --mode=$runmode --server-id=$serverid --logging=$logging --role=$role --apply-migrations

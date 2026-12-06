@@ -11,7 +11,7 @@ import '../generated/protocol.dart';
 import '../notifications/notify.dart';
 
 /// Comma-separated emails of the administrators who review identity checks
-/// (`scloud password set identityAdmins "a@x.com,b@y.com"`).
+/// (Render: `SERVERPOD_PASSWORD_identityAdmins=a@x.com,b@y.com`).
 const _adminsPassword = 'identityAdmins';
 
 /// Photos go to private storage only: never a public URL.

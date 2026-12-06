@@ -1,17 +1,22 @@
 import 'dart:io';
 
 import 'package:serverpod_auth_idp_server/core.dart';
-import 'package:serverpod_auth_idp_server/providers/email.dart';
 import 'package:serverpod_auth_idp_server/providers/google.dart';
-import 'package:serverpod_cloud_storage/serverpod_cloud_storage.dart';
 
+import 'src/auth/brevo_email.dart';
 import 'src/generated/serverpod.dart';
 
 /// The starting point of the Serverpod server.
 void run(List<String> args) async {
   // Initialize Serverpod. The generated Serverpod class is already connected
   // with your project's generated code.
-  final pod = Serverpod(args);
+  // Scheduled health checks write to the database every minute, which keeps
+  // a free Neon database from ever sleeping; nothing here reads them.
+  final pod = Serverpod(
+    args,
+    configOverride: (config) =>
+        config.copyWith(healthCheckInterval: Duration.zero),
+  );
 
   // Initialize authentication services for the server.
   // Token managers will be used to validate and issue authentication keys,
@@ -22,15 +27,9 @@ void run(List<String> args) async {
       JwtConfigFromPasswords(),
     ],
     identityProviderBuilders: [
-      // Configure the email identity provider for email/password authentication.
-      // The default setup works with Serverpod Cloud without configuration. In
-      // development the verification codes are logged to the console, and in
-      // staging and production they are sent through the Serverpod Cloud email
-      // service. If you want to use a custom provider for sending emails, use
-      // `EmailIdpConfigFromPasswords`.
-      ServerpodCloudEmailIdpConfig(
-        appDisplayName: 'Dale Otra Vida',
-      ),
+      // Email/password sign-in. Codes go out through Brevo in production and
+      // are logged to the console in development (see brevo_email.dart).
+      brevoEmailIdpConfig(),
       // Reads `googleClientSecret` from config/passwords.yaml. A missing or
       // malformed secret turns Google sign-in off instead of crashing the
       // server.
@@ -38,23 +37,14 @@ void run(List<String> args) async {
     ],
   );
 
-  // Configure cloud storage.
-  // This setup works with Serverpod Cloud without extra configuration.
-  // If you want to use a custom provider for cloud storage, replace these
-  // with your preferred provider.
-  pod.addCloudStorage(
-    await ServerpodCloudProvider.private(
-      fallback: () => DatabaseCloudStorage('private'),
-    ),
-  );
-  pod.addCloudStorage(
-    await ServerpodCloudProvider.public(
-      fallback: () => DatabaseCloudStorage('public'),
-    ),
-  );
+  // Photos live in the database (free Neon plan, 0.5 GB). Move them to an
+  // S3-compatible bucket if they outgrow it.
+  pod.addCloudStorage(DatabaseCloudStorage('private'));
+  pod.addCloudStorage(DatabaseCloudStorage('public'));
 
   // Serve the Flutter web app that `serverpod run flutter_build` copies into
-  // web/app (done before each Serverpod Cloud deploy). The build is plain
+  // web/app, for local runs; production serves it from a Render static
+  // site instead. The build is plain
   // JS, so the WASM isolation headers are off; they would block the CDN
   // renderer and map tiles.
   final webApp = Directory('web/app');

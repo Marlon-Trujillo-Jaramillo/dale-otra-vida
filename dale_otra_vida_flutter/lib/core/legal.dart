@@ -9,7 +9,7 @@ const privacyVersion = 1;
 /// The data policy, also served as a public page (Google's consent screen
 /// links it too).
 final privacyPolicyUrl = Uri.parse(
-  'https://dale-otra-vida.serverpod.space/privacidad.html',
+  'https://dale-otra-vida.onrender.com/privacidad.html',
 );
 
 /// Where members exercise their data rights (Ley 1581).
