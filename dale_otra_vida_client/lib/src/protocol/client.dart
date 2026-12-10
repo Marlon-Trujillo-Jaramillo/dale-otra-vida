@@ -78,8 +78,9 @@ class EndpointEmailIdp extends _iaic.EndpointEmailIdpBase {
   @override
   String get name => 'emailIdp';
 
-  /// Someone who already signs in with Google would otherwise get a second,
-  /// separate account here: point them to Google instead.
+  /// Capped per email and in total (see [_registrationsPerEmail]). Someone who
+  /// already signs in with Google would otherwise get a second, separate
+  /// account here: point them to Google instead.
   @override
   _ida.Future<_isc.UuidValue> startRegistration({required String email}) =>
       caller.callServerEndpoint<_isc.UuidValue>(
@@ -497,7 +498,8 @@ class EndpointDemo extends _isc.EndpointRef {
   /// Signs in as the demo member, creating the demo world on first use.
   /// Issues the same JWT tokens as the normal sign-in. The demo member has no
   /// email or Google account, so this is the only way into it, and the server
-  /// rejects its writes (see `requireNotDemo`).
+  /// rejects its writes (see `requireNotDemo`). Capped at
+  /// [demoSignInsPerMinute].
   _ida.Future<_iacc.AuthSuccess> signIn() =>
       caller.callServerEndpoint<_iacc.AuthSuccess>(
         'demo',
